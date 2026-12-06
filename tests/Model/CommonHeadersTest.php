@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CommonHeaders::class)]
 #[UsesClass(\Bangpound\Ses\Payload::class)]
+#[UsesClass(\Bangpound\Ses\Exception\InvalidPayloadException::class)]
 final class CommonHeadersTest extends TestCase
 {
     public function testExposesParsedHeaders(): void
