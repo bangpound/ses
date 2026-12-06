@@ -58,6 +58,36 @@ final class PayloadTest extends TestCase
         self::assertFalse(Payload::bool(['v' => 'false'], 'v'));
     }
 
+    public function testOptionalBool(): void
+    {
+        self::assertNull(Payload::optionalBool([], 'v'));
+        self::assertNull(Payload::optionalBool(['v' => null], 'v'));
+        self::assertTrue(Payload::optionalBool(['v' => 'true'], 'v'));
+        self::assertFalse(Payload::optionalBool(['v' => false], 'v'));
+    }
+
+    public function testOptionalBoolRejectsWrongType(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::optionalBool(['v' => 5], 'v');
+    }
+
+    public function testLenientRfc2822DateTime(): void
+    {
+        self::assertNull(Payload::lenientRfc2822DateTime([], 'd'));
+        self::assertNull(Payload::lenientRfc2822DateTime(['d' => '13 Dec 26 10:00 GMT'], 'd'));
+        self::assertNull(Payload::lenientRfc2822DateTime(['d' => 'Mon, 11 Sep 2015 20:32:32 +0000'], 'd'));
+        self::assertSame('2015-09-11', Payload::lenientRfc2822DateTime(['d' => 'Fri, 11 Sep 2015 20:32:32 +0000'], 'd')?->format('Y-m-d'));
+    }
+
+    public function testLenientRfc2822DateTimeStillRejectsNonString(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::lenientRfc2822DateTime(['d' => 5], 'd');
+    }
+
     public function testMissingRequiredKeyThrows(): void
     {
         $this->expectException(InvalidPayloadException::class);

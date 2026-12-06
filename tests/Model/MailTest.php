@@ -155,4 +155,17 @@ final class MailTest extends TestCase
         self::assertNull($mail->sourceIp);
         self::assertNull($mail->callerIdentity);
     }
+
+    public function testNotificationWithoutHeadersParses(): void
+    {
+        $data = Fixtures::json('notifications/delivery');
+        \assert(\is_array($data['mail']));
+        unset($data['mail']['headers'], $data['mail']['commonHeaders'], $data['mail']['headersTruncated']);
+
+        $mail = Mail::fromArray($data['mail']);
+
+        self::assertNull($mail->headersTruncated);
+        self::assertSame([], $mail->headers);
+        self::assertNull($mail->commonHeaders);
+    }
 }

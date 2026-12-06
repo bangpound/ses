@@ -48,7 +48,7 @@ ReceivedEmail                  (SES email receiving)
 └── content: ?string            (raw message, when the action includes it)
 
 Mail
-├── destination, messageId, source, timestamp, headersTruncated
+├── destination, messageId, source, timestamp, ?headersTruncated
 ├── headers: Header[]           (name/value pairs)
 ├── commonHeaders: ?CommonHeaders (from, to, cc, bcc, subject, date?, …)
 ├── sendingAccountId, sourceArn   (event publishing and feedback notifications; null on received mail;

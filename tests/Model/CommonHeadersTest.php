@@ -76,4 +76,27 @@ final class CommonHeadersTest extends TestCase
         self::assertNull($headers->date);
         self::assertSame('Message sent from Amazon SES', $headers->subject);
     }
+
+    public function testSparseCommonHeaders(): void
+    {
+        $headers = CommonHeaders::fromArray(['from' => ['a@example.com']]);
+
+        self::assertNull($headers->messageId);
+        self::assertNull($headers->subject);
+        self::assertNull($headers->date);
+        self::assertSame([], $headers->to);
+        self::assertSame(['a@example.com'], $headers->from);
+    }
+
+    public function testUnparseableDateBecomesNull(): void
+    {
+        self::assertNull(CommonHeaders::fromArray(['date' => '13 Dec 26 10:00 GMT'])->date);
+    }
+
+    public function testNonStringDateStillThrows(): void
+    {
+        $this->expectException(\Bangpound\Ses\Exception\InvalidPayloadException::class);
+
+        CommonHeaders::fromArray(['date' => 5]);
+    }
 }
