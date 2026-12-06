@@ -34,11 +34,10 @@ final class SubscriptionTest extends TestCase
             oldTopicPreferences: new TopicPreferences(
                 unsubscribeAll: false,
                 topicSubscriptionStatus: [
-                    new TopicSubscriptionStatus(
-                        topicName: 'ExampleTopicName',
-                        subscriptionStatus: 'OptOut',
-                        topicDefaultSubscriptionStatus: 'OptIn',
-                    ),
+                    new TopicSubscriptionStatus(topicName: 'ExampleTopicName', subscriptionStatus: 'OptOut'),
+                ],
+                topicDefaultSubscriptionStatus: [
+                    new TopicSubscriptionStatus(topicName: 'ExampleTopicName', subscriptionStatus: 'OptIn'),
                 ],
             ),
         );
@@ -52,11 +51,12 @@ final class SubscriptionTest extends TestCase
         $new = $subscription->newTopicPreferences->topicSubscriptionStatus[0];
         self::assertSame('ExampleTopicName', $new->topicName);
         self::assertSame('OptOut', $new->subscriptionStatus);
-        self::assertNull($new->topicDefaultSubscriptionStatus);
+        self::assertNull($subscription->newTopicPreferences->topicDefaultSubscriptionStatus);
 
         self::assertFalse($subscription->oldTopicPreferences->unsubscribeAll);
-        $old = $subscription->oldTopicPreferences->topicSubscriptionStatus[0];
-        self::assertSame('OptIn', $old->topicDefaultSubscriptionStatus);
+        $default = $subscription->oldTopicPreferences->topicDefaultSubscriptionStatus;
+        self::assertNotNull($default);
+        self::assertSame('OptIn', $default[0]->subscriptionStatus);
     }
 
     public function testFromArrayBuildsFromFixture(): void
@@ -72,22 +72,38 @@ final class SubscriptionTest extends TestCase
         $new = $subscription->newTopicPreferences->topicSubscriptionStatus[0];
         self::assertSame('ExampleTopicName', $new->topicName);
         self::assertSame('OptOut', $new->subscriptionStatus);
-        self::assertNull($new->topicDefaultSubscriptionStatus);
+        self::assertNull($subscription->newTopicPreferences->topicDefaultSubscriptionStatus);
 
         self::assertFalse($subscription->oldTopicPreferences->unsubscribeAll);
+        self::assertNull($subscription->oldTopicPreferences->topicDefaultSubscriptionStatus);
         self::assertCount(1, $subscription->oldTopicPreferences->topicSubscriptionStatus);
         self::assertSame('OptOut', $subscription->oldTopicPreferences->topicSubscriptionStatus[0]->subscriptionStatus);
     }
 
-    public function testTopicSubscriptionStatusReadsOptionalDefault(): void
+    public function testTopicPreferencesReadsOptionalDefaultSubscriptionStatus(): void
     {
-        $status = TopicSubscriptionStatus::fromArray([
-            'topicName' => 'T',
-            'subscriptionStatus' => 'OptOut',
-            'topicDefaultSubscriptionStatus' => 'OptIn',
+        $preferences = TopicPreferences::fromArray([
+            'unsubscribeAll' => false,
+            'topicSubscriptionStatus' => [],
+            'topicDefaultSubscriptionStatus' => [['topicName' => 'T', 'subscriptionStatus' => 'OptOut']],
         ]);
 
-        self::assertSame('OptIn', $status->topicDefaultSubscriptionStatus);
+        self::assertNotNull($preferences->topicDefaultSubscriptionStatus);
+        self::assertCount(1, $preferences->topicDefaultSubscriptionStatus);
+        self::assertSame('T', $preferences->topicDefaultSubscriptionStatus[0]->topicName);
+        self::assertSame('OptOut', $preferences->topicDefaultSubscriptionStatus[0]->subscriptionStatus);
+    }
+
+    public function testTopicPreferencesRejectsWrongTypeForDefaultSubscriptionStatus(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('Key "topicDefaultSubscriptionStatus" must be list<object>');
+
+        TopicPreferences::fromArray([
+            'unsubscribeAll' => false,
+            'topicSubscriptionStatus' => [],
+            'topicDefaultSubscriptionStatus' => 'OptIn',
+        ]);
     }
 
     public function testTopicPreferencesRequiresUnsubscribeAll(): void
