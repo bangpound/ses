@@ -2,6 +2,17 @@
     "name": "bangpound/ses",
     "type": "library",
     "description": "PHP value objects for Amazon SES event and email-receiving notifications",
+    "keywords": [
+        "aws",
+        "ses",
+        "amazon-ses",
+        "email",
+        "bounce",
+        "complaint",
+        "sns",
+        "notifications"
+    ],
+    "homepage": "https://github.com/bangpound/ses",
     "license": "MIT",
     "authors": [
         {
@@ -9,6 +20,10 @@
             "email": "bjd@pobox.com"
         }
     ],
+    "support": {
+        "issues": "https://github.com/bangpound/ses/issues",
+        "source": "https://github.com/bangpound/ses"
+    },
     "require": {
         "php": ">=8.2.0"
     },
@@ -29,5 +44,15 @@
     },
     "config": {
         "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse",
+        "cs": "php-cs-fixer fix"
+    },
+    "scripts-descriptions": {
+        "test": "Run the PHPUnit suite",
+        "stan": "Run PHPStan static analysis (level 8)",
+        "cs": "Apply code style with PHP-CS-Fixer"
     }
 }
