@@ -6,6 +6,14 @@ namespace Bangpound\Ses\Exception;
 
 /**
  * Thrown when an SES payload is missing a required key or a value has the wrong type.
+ *
+ * Instances are created through the named constructors: missing() for an absent required key,
+ * invalid() for a value of the wrong type, invalidFormat() for a malformed date string and
+ * unknownValue() for a string outside an enumerated set. Every message names the key but never
+ * echoes untrusted values.
+ *
+ * This is a library exception, not an AWS payload object, so it has no counterpart in the SES
+ * JSON documentation.
  */
 final class InvalidPayloadException extends \InvalidArgumentException
 {

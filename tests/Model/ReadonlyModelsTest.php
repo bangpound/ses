@@ -40,4 +40,24 @@ final class ReadonlyModelsTest extends TestCase
     {
         self::assertTrue((new \ReflectionClass($class))->isReadOnly(), $class.' should be a readonly class');
     }
+
+    /**
+     * @param class-string $class
+     */
+    #[DataProvider('modelClasses')]
+    public function testNoPropertyIsTypedAsMutableOrInterfaceDateTime(string $class): void
+    {
+        $offenders = [];
+        foreach ((new \ReflectionClass($class))->getProperties() as $property) {
+            $type = $property->getType();
+            $names = $type instanceof \ReflectionUnionType ? $type->getTypes() : [$type];
+            foreach ($names as $name) {
+                if ($name instanceof \ReflectionNamedType && \in_array(ltrim($name->getName(), '\\'), [\DateTimeInterface::class, \DateTime::class], true)) {
+                    $offenders[] = $property->getName();
+                }
+            }
+        }
+
+        self::assertSame([], $offenders, $class.' properties should be typed DateTimeImmutable');
+    }
 }

@@ -6,6 +6,14 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The receipt.action object of an email receiving notification: the receipt rule action that was executed.
+ *
+ * Only the fields relevant to the action type are present (for example bucketName and objectKey
+ * for S3, functionArn for Lambda); the rest are null.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/receiving-email-notifications-contents.html
+ */
 readonly class Action
 {
     /**

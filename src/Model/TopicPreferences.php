@@ -6,9 +6,16 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The newTopicPreferences or oldTopicPreferences object of a Subscription event: the contact's
+ * preferences after or before the change.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ */
 readonly class TopicPreferences
 {
     /**
+     * @param bool                               $unsubscribeAll                 whether the contact unsubscribed from all topics in the list
      * @param list<TopicSubscriptionStatus>      $topicSubscriptionStatus
      * @param list<TopicSubscriptionStatus>|null $topicDefaultSubscriptionStatus
      */

@@ -6,11 +6,17 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The subscription object of a Subscription event (event publishing only): a change to a contact's
+ * topic subscription preferences.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ */
 readonly class Subscription
 {
     public function __construct(
         public string $contactList,
-        public \DateTimeInterface $timestamp,
+        public \DateTimeImmutable $timestamp,
         public string $source,
         public TopicPreferences $newTopicPreferences,
         public TopicPreferences $oldTopicPreferences,

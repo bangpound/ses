@@ -6,16 +6,24 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The deliveryDelay object of a DeliveryDelay event (event publishing only).
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ */
 readonly class DeliveryDelay
 {
     /**
+     * @param string                 $delayType         InternalFailure, General, MailboxFull, SpamDetected, RecipientServerError, IPFailure, TransientCommunicationFailure, BYOIPHostNameLookupUnavailable, Undetermined or SendingDeferral
      * @param list<DelayedRecipient> $delayedRecipients
+     * @param \DateTimeImmutable     $expirationTime    when SES will stop trying to deliver the message
+     * @param string|null            $reportingMTA      IP address of the MTA that reported the delay
      */
     public function __construct(
         public string $delayType,
         public array $delayedRecipients,
-        public \DateTimeInterface $expirationTime,
-        public \DateTimeInterface $timestamp,
+        public \DateTimeImmutable $expirationTime,
+        public \DateTimeImmutable $timestamp,
         public ?string $reportingMTA = null,
     ) {
     }

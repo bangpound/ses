@@ -11,7 +11,8 @@ use Bangpound\Ses\Exception\InvalidPayloadException;
  * missing or has the wrong type; optional readers return null for a missing
  * or null key.
  *
- * @internal
+ * @internal Not part of the public API and outside the backwards compatibility promise; it may
+ *           change or disappear in any release. Use the models' fromArray() methods instead.
  */
 final class Payload
 {
@@ -158,7 +159,6 @@ final class Payload
             throw InvalidPayloadException::invalid($key, 'list<string>', $value);
         }
 
-        /* @var list<string> $value */
         return $value;
     }
 
@@ -184,7 +184,6 @@ final class Payload
             throw InvalidPayloadException::invalid($key, 'object', $value);
         }
 
-        /* @var array<string, mixed> $value */
         return $value;
     }
 
@@ -210,7 +209,6 @@ final class Payload
             throw InvalidPayloadException::invalid($key, 'list<object>', $value);
         }
 
-        /* @var list<array<string, mixed>> $value */
         return $value;
     }
 
@@ -227,9 +225,12 @@ final class Payload
     /**
      * A JSON object whose values are string lists, such as SES message tags.
      *
+     * Keys are cast to string, but PHP turns numeric-string array keys back into ints, so a
+     * key such as "1" comes back as int 1 at runtime.
+     *
      * @param array<array-key, mixed> $data
      *
-     * @return array<string, list<string>>
+     * @return array<array-key, list<string>>
      */
     public static function stringListMap(array $data, string $key): array
     {
