@@ -13,6 +13,7 @@ class Receipt
         public readonly Action $action,
         public readonly DkimVerdict $dkimVerdict,
         public readonly ?string $dmarcPolicy,
+        public readonly DmarcVerdict $dmarcVerdict,
         public readonly int $processingTimeMillis,
         public readonly array $recipients,
         public readonly SpamVerdict $spamVerdict,

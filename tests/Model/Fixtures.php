@@ -7,6 +7,7 @@ namespace Bangpound\Ses\Tests\Model;
 use Bangpound\Ses\Model\Action;
 use Bangpound\Ses\Model\CommonHeaders;
 use Bangpound\Ses\Model\DkimVerdict;
+use Bangpound\Ses\Model\DmarcVerdict;
 use Bangpound\Ses\Model\Header;
 use Bangpound\Ses\Model\Mail;
 use Bangpound\Ses\Model\Receipt;
@@ -68,6 +69,7 @@ final class Fixtures
             action: self::action(),
             dkimVerdict: new DkimVerdict(Verdicts::PASS),
             dmarcPolicy: 'reject',
+            dmarcVerdict: new DmarcVerdict(Verdicts::GRAY),
             processingTimeMillis: 574,
             recipients: ['recipient@example.com'],
             spamVerdict: new SpamVerdict(Verdicts::PASS),

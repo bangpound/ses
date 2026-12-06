@@ -23,6 +23,7 @@ final class ReceiptTest extends TestCase
 
         self::assertSame('S3', $receipt->action->type);
         self::assertSame(Verdicts::PASS, $receipt->dkimVerdict->status);
+        self::assertSame(Verdicts::GRAY, $receipt->dmarcVerdict->status);
         self::assertSame(Verdicts::PASS, $receipt->spamVerdict->status);
         self::assertSame(Verdicts::PASS, $receipt->spfVerdict->status);
         self::assertSame(Verdicts::PASS, $receipt->virusVerdict->status);
