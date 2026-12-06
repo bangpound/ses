@@ -2,7 +2,7 @@
 
 PHP value objects for Amazon SES notification payloads: event publishing records (bounce, complaint, delivery, open, click, …) and email-receiving notifications (receipt, verdicts, receipt-rule action).
 
-**Status: early.** The library contains only model classes. There is no parser, hydrator, or framework integration.
+**Status: early.** Models plus `fromArray()` constructors that build them from decoded SES JSON. No framework integration.
 
 ## Requirements
 
@@ -57,18 +57,33 @@ Mail
 └── sourceArn, sendingAccountId, tags  (event publishing only; null otherwise)
 ```
 
-Turning SES JSON into these objects is up to you. A `@todo` on `Verdict` indicates the intended hydrator is Symfony Serializer, but this package does not depend on it.
+## Usage
 
-### Example
-
-Building a receipt verdict by hand (example only):
+SES delivers notifications through SNS; the SES JSON is the SNS message's `Message` string. Decode it and pass it to `fromArray()`:
 
 ```php
-use Bangpound\Ses\Model\SpamVerdict;
-use Bangpound\Ses\Model\Verdicts;
+use Bangpound\Ses\Exception\InvalidPayloadException;
+use Bangpound\Ses\Model\Event;
+use Bangpound\Ses\Model\ReceivedEmail;
 
-$verdict = new SpamVerdict(Verdicts::from('PASS'));
+$data = json_decode($snsMessage, true, flags: JSON_THROW_ON_ERROR);
+
+try {
+    if (($data['notificationType'] ?? null) === 'Received') {
+        $email = ReceivedEmail::fromArray($data);   // email receiving
+        $spam = $email->receipt->spamVerdict->status; // Verdicts::PASS, ...
+    } else {
+        $event = Event::fromArray($data);            // event publishing or feedback notification
+        foreach ($event->bounce?->bouncedRecipients ?? [] as $recipient) {
+            echo $recipient->emailAddress, "\n";
+        }
+    }
+} catch (InvalidPayloadException $e) {
+    // a required key is missing or has the wrong type; the message names the key
+}
 ```
+
+`Event::fromArray()` accepts both event-publishing records (`eventType`) and identity feedback notifications, which name the same field `notificationType`. Timestamps become `DateTimeImmutable`; optional fields absent from the payload are `null`.
 
 ## Framework integration
 

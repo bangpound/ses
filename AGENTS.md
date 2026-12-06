@@ -39,7 +39,7 @@ Because coverage metadata is enforced, a new class starts with its test class ca
 
 ## Architecture
 
-Plain PHP value objects for Amazon SES notification payloads (namespace `Bangpound\Ses\`, PSR-4 from `src/`). Everything lives in `src/Model/`; there is no parsing or hydration code yet. The constructors mirror the JSON field names AWS sends, and the `@todo` on `Verdict` notes the intent to hydrate them with Symfony Serializer (not a dependency).
+Plain PHP value objects for Amazon SES notification payloads (namespace `Bangpound\Ses\`, PSR-4 from `src/`). Models live in `src/Model/`; constructor parameters mirror the JSON field names AWS sends.
 
 Two top-level payload shapes share `Mail`:
 
@@ -47,6 +47,17 @@ Two top-level payload shapes share `Mail`:
 - **`ReceivedEmail`** — SES email receiving. `notificationType`, `Receipt`, `Mail`, and optional raw `content`. `Receipt` holds the receipt-rule `Action` and five verdicts (`SpamVerdict`, `VirusVerdict`, `SpfVerdict`, `DkimVerdict`, `DmarcVerdict`), each a subclass of abstract `Verdict` wrapping the `Verdicts` string enum (`PASS`, `FAIL`, `GRAY`, `PROCESSING_FAILED`).
 
 `Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.). Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail. Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail.
+
+### Building models from JSON
+
+Every model has `public static function fromArray(array $data): self` (`Verdict::fromArray` returns `static`) that reads its own keys and calls the nested models' `fromArray`. Top-level entry points are `Event::fromArray()` (accepts `eventType` or legacy `notificationType`) and `ReceivedEmail::fromArray()`.
+
+- Typed key access goes through `src/Payload.php` (`@internal`): `Payload::string/int/bool/dateTime/stringList/object/objectList/stringListMap` throw `Exception\InvalidPayloadException` for a missing key or wrong type; `optional*` variants return `null` for a missing or null key. Use these rather than reading `$data[...]` directly so PHPStan level 8 stays clean.
+- A field is required in `fromArray` exactly when the constructor parameter is non-nullable. If a real payload omits a "required" field, make the model nullable first (with a test), don't default it in `fromArray`.
+
+### Test fixtures
+
+`tests/fixtures/{events,receiving,notifications}/*.json` are the example payloads copied verbatim from the AWS SES docs (event publishing, email receiving, identity feedback notifications). Load them with `Fixtures::json('events/bounce')` (`tests/Model/Fixtures.php`). Every model test asserts against these rather than hand-written payloads, and new fields should be verified against them.
 
 Models are `readonly class` with promoted constructor properties (subclasses of `Verdict` must be `readonly` too). New model classes follow the same style.
 
