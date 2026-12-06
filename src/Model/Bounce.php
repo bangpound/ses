@@ -18,6 +18,7 @@ readonly class Bounce
         public \DateTimeInterface $timestamp,
         public string $feedbackId,
         public ?string $reportingMTA = null,
+        public ?string $remoteMtaIp = null,
     ) {
     }
 
@@ -33,6 +34,7 @@ readonly class Bounce
             timestamp: Payload::dateTime($data, 'timestamp'),
             feedbackId: Payload::string($data, 'feedbackId'),
             reportingMTA: Payload::optionalString($data, 'reportingMTA'),
+            remoteMtaIp: Payload::optionalString($data, 'remoteMtaIp'),
         );
     }
 }
