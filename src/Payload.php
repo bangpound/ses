@@ -155,6 +155,16 @@ final class Payload
     }
 
     /**
+     * @param array<array-key, mixed> $data
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function optionalObjectList(array $data, string $key): ?array
+    {
+        return null === ($data[$key] ?? null) ? null : self::objectList($data, $key);
+    }
+
+    /**
      * A JSON object whose values are string lists, such as SES message tags.
      *
      * @param array<array-key, mixed> $data

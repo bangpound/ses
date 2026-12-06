@@ -34,6 +34,7 @@ final class PayloadTest extends TestCase
         self::assertSame(['a@example.com', 'b@example.com'], Payload::stringList($data, 'list'));
         self::assertSame(['k' => 'v'], Payload::object($data, 'obj'));
         self::assertSame([['k' => 1], ['k' => 2]], Payload::objectList($data, 'objs'));
+        self::assertSame([['k' => 1], ['k' => 2]], Payload::optionalObjectList($data, 'objs'));
         self::assertSame(['ses:configuration-set' => ['ConfigSet']], Payload::stringListMap($data, 'map'));
     }
 
@@ -46,6 +47,8 @@ final class PayloadTest extends TestCase
         self::assertNull(Payload::optionalDateTime($data, 'missing'));
         self::assertNull(Payload::optionalStringList($data, 'missing'));
         self::assertNull(Payload::optionalObject($data, 'missing'));
+        self::assertNull(Payload::optionalObjectList($data, 'missing'));
+        self::assertNull(Payload::optionalObjectList($data, 'present'));
         self::assertNull(Payload::optionalStringListMap($data, 'missing'));
     }
 
@@ -101,6 +104,7 @@ final class PayloadTest extends TestCase
         yield 'object given list' => ['object', ['a', 'b'], 'Key "k" must be object, array given'];
         yield 'object given string' => ['object', 'x', 'Key "k" must be object, string given'];
         yield 'objectList given scalars' => ['objectList', ['a'], 'Key "k" must be list<object>'];
+        yield 'optionalObjectList given scalars' => ['optionalObjectList', ['a'], 'Key "k" must be list<object>'];
         yield 'bool given int' => ['bool', 1, 'Key "k" must be bool, int given'];
         yield 'stringListMap given non-list value' => ['stringListMap', ['tag' => 'v'], 'Key "k" must be list<string>'];
     }
