@@ -78,4 +78,18 @@ final class Fixtures
             virusVerdict: new VirusVerdict(Verdicts::PASS),
         );
     }
+
+    /**
+     * Decoded AWS example payload from tests/fixtures, e.g. "events/bounce".
+     *
+     * @return array<string, mixed>
+     */
+    public static function json(string $name): array
+    {
+        $data = json_decode((string) file_get_contents(__DIR__.'/../fixtures/'.$name.'.json'), true, flags: \JSON_THROW_ON_ERROR);
+        \assert(\is_array($data));
+
+        /* @var array<string, mixed> $data */
+        return $data;
+    }
 }

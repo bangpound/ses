@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Payload;
+
 readonly class CommonHeaders
 {
     /**
@@ -25,5 +27,24 @@ readonly class CommonHeaders
         public ?array $replyTo,
         public string $subject,
     ) {
+    }
+
+    /**
+     * @param array<array-key, mixed> $data the mail.commonHeaders object
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            messageId: Payload::string($data, 'messageId'),
+            date: Payload::optionalDateTime($data, 'date'),
+            to: Payload::optionalStringList($data, 'to') ?? [],
+            cc: Payload::optionalStringList($data, 'cc'),
+            bcc: Payload::optionalStringList($data, 'bcc'),
+            from: Payload::optionalStringList($data, 'from') ?? [],
+            sender: Payload::optionalString($data, 'sender'),
+            returnPath: Payload::optionalString($data, 'returnPath'),
+            replyTo: Payload::optionalStringList($data, 'replyTo'),
+            subject: Payload::optionalString($data, 'subject') ?? '',
+        );
     }
 }

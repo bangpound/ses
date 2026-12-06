@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Payload;
+
 readonly class Mail
 {
     /**
@@ -23,5 +25,26 @@ readonly class Mail
         public ?string $sendingAccountId = null,
         public ?array $tags = null,
     ) {
+    }
+
+    /**
+     * @param array<array-key, mixed> $data the mail object
+     */
+    public static function fromArray(array $data): self
+    {
+        $commonHeaders = Payload::optionalObject($data, 'commonHeaders');
+
+        return new self(
+            destination: Payload::stringList($data, 'destination'),
+            messageId: Payload::string($data, 'messageId'),
+            source: Payload::string($data, 'source'),
+            timestamp: Payload::dateTime($data, 'timestamp'),
+            headers: array_map(Header::fromArray(...), null === ($data['headers'] ?? null) ? [] : Payload::objectList($data, 'headers')),
+            commonHeaders: null === $commonHeaders ? null : CommonHeaders::fromArray($commonHeaders),
+            headersTruncated: Payload::bool($data, 'headersTruncated'),
+            sourceArn: Payload::optionalString($data, 'sourceArn'),
+            sendingAccountId: Payload::optionalString($data, 'sendingAccountId'),
+            tags: Payload::optionalStringListMap($data, 'tags'),
+        );
     }
 }

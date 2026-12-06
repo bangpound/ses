@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Tests\Model;
 
+use Bangpound\Ses\Exception\InvalidPayloadException;
 use Bangpound\Ses\Model\CommonHeaders;
 use Bangpound\Ses\Model\Header;
 use Bangpound\Ses\Model\Mail;
@@ -12,6 +13,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Mail::class)]
+#[UsesClass(InvalidPayloadException::class)]
+#[UsesClass(\Bangpound\Ses\Payload::class)]
 #[UsesClass(CommonHeaders::class)]
 #[UsesClass(Header::class)]
 final class MailTest extends TestCase
@@ -73,5 +76,61 @@ final class MailTest extends TestCase
 
         self::assertSame([], $mail->headers);
         self::assertNull($mail->commonHeaders);
+    }
+
+    public function testFromArrayWithEventPublishingPayload(): void
+    {
+        $data = Fixtures::json('events/bounce');
+        \assert(\is_array($data['mail']));
+
+        $mail = Mail::fromArray($data['mail']);
+
+        self::assertSame('EXAMPLE7c191be45-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000', $mail->messageId);
+        self::assertSame('Sender Name <sender@example.com>', $mail->source);
+        self::assertEquals(new \DateTimeImmutable('2017-08-05T00:40:02.012Z'), $mail->timestamp);
+        self::assertSame(['recipient@example.com'], $mail->destination);
+        self::assertFalse($mail->headersTruncated);
+        self::assertCount(5, $mail->headers);
+        self::assertEquals(new Header('Subject', 'Message sent from Amazon SES'), $mail->headers[2]);
+        self::assertSame('Message sent from Amazon SES', $mail->commonHeaders?->subject);
+        self::assertSame('arn:aws:ses:us-east-1:123456789012:identity/sender@example.com', $mail->sourceArn);
+        self::assertSame('123456789012', $mail->sendingAccountId);
+        self::assertSame(['ConfigSet'], $mail->tags['ses:configuration-set'] ?? null);
+    }
+
+    public function testFromArrayWithoutHeaders(): void
+    {
+        $data = Fixtures::json('events/delivery-delay');
+        \assert(\is_array($data['mail']));
+
+        $mail = Mail::fromArray($data['mail']);
+
+        self::assertSame([], $mail->headers);
+        self::assertNull($mail->commonHeaders);
+    }
+
+    public function testFromArrayWithReceivingPayload(): void
+    {
+        $data = Fixtures::json('receiving/received');
+        \assert(\is_array($data['mail']));
+
+        $mail = Mail::fromArray($data['mail']);
+
+        self::assertSame('Example subject', $mail->commonHeaders?->subject);
+        self::assertNull($mail->sourceArn);
+        self::assertNull($mail->sendingAccountId);
+        self::assertNull($mail->tags);
+    }
+
+    public function testFromArrayRejectsMissingRequiredKey(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('Missing required key "messageId"');
+
+        $data = Fixtures::json('events/bounce');
+        \assert(\is_array($data['mail']));
+        unset($data['mail']['messageId']);
+
+        Mail::fromArray($data['mail']);
     }
 }
