@@ -2,7 +2,7 @@
 
 PHP value objects for Amazon SES notification payloads: event publishing records (bounce, complaint, delivery, open, click, …) and email-receiving notifications (receipt, verdicts, receipt-rule action).
 
-**Status: early.** The library contains only model classes. There is no parser, hydrator, or framework integration, and the per-event-type classes (`Bounce`, `Complaint`, `Delivery`, `Send`, `Reject`, `Open`, `Click`, `RenderingFailure`, `DeliveryDelay`, `Subscription`) are empty stubs.
+**Status: early.** The library contains only model classes. There is no parser, hydrator, or framework integration.
 
 ## Requirements
 
@@ -27,8 +27,17 @@ All classes live in `Bangpound\Ses\Model`. Constructor parameters mirror the JSO
 Event                          (SES event publishing)
 ├── eventType: string
 ├── mail: Mail
-└── one of: bounce, complaint, delivery, send, reject, open, click,
-            failure (RenderingFailure), deliveryDelay, subscription
+└── one of:
+    ├── bounce: Bounce                 (bounceType, bounceSubType, bouncedRecipients: BouncedRecipient[], …)
+    ├── complaint: Complaint           (complainedRecipients: ComplainedRecipient[], feedbackId, …)
+    ├── delivery: Delivery             (processingTimeMillis, recipients, smtpResponse, remoteMtaIp, …)
+    ├── send: Send                     (always empty, per SES)
+    ├── reject: Reject                 (reason)
+    ├── open: Open                     (ipAddress, userAgent, isBotEvent, …)
+    ├── click: Click                   (link, linkTags, ipAddress, userAgent, isBotEvent, …)
+    ├── failure: RenderingFailure      (templateName, errorMessage)
+    ├── deliveryDelay: DeliveryDelay   (delayType, delayedRecipients: DelayedRecipient[], expirationTime, …)
+    └── subscription: Subscription     (contactList, new/oldTopicPreferences: TopicPreferences, …)
 
 ReceivedEmail                  (SES email receiving)
 ├── notificationType: string

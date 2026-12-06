@@ -43,7 +43,7 @@ Plain PHP value objects for Amazon SES notification payloads (namespace `Bangpou
 
 Two top-level payload shapes share `Mail`:
 
-- **`Event`** — SES event publishing. `eventType` plus `Mail`, and one nullable per-type object: `Bounce`, `Complaint`, `Delivery`, `Send`, `Reject`, `Open`, `Click`, `RenderingFailure` (the `failure` field), `DeliveryDelay`, `Subscription`. All of those per-type classes are currently empty stubs.
+- **`Event`** — SES event publishing. `eventType` plus `Mail`, and one nullable per-type object: `Bounce`, `Complaint`, `Delivery`, `Send`, `Reject`, `Open`, `Click`, `RenderingFailure` (the `failure` field), `DeliveryDelay`, `Subscription`. Each per-type class models the matching SES object's fields; list fields hold nested recipient classes (`BouncedRecipient`, `ComplainedRecipient`, `DelayedRecipient`), and `Subscription` holds `TopicPreferences` → `TopicSubscriptionStatus`. `Send` is intentionally empty: SES documents the send object as always empty.
 - **`ReceivedEmail`** — SES email receiving. `notificationType`, `Receipt`, `Mail`, and optional raw `content`. `Receipt` holds the receipt-rule `Action` and five verdicts (`SpamVerdict`, `VirusVerdict`, `SpfVerdict`, `DkimVerdict`, `DmarcVerdict`), each a subclass of abstract `Verdict` wrapping the `Verdicts` string enum (`PASS`, `FAIL`, `GRAY`, `PROCESSING_FAILED`).
 
 `Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.). Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail. Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail.
