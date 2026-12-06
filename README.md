@@ -67,8 +67,14 @@ None. The package ships no Symfony bundle, service definitions, DI attributes, t
 ## Development
 
 ```bash
-composer install     # Install dependencies / generate the autoloader
-composer validate    # Check composer.json
+composer install                              # Install dependencies
+vendor/bin/phpunit                            # Run the test suite
+vendor/bin/phpunit --filter <testMethodName>  # Run one test
+vendor/bin/phpstan analyse                    # Static analysis (level 8, baseline in phpstan-baseline.neon)
+vendor/bin/php-cs-fixer fix                   # Apply code style (@Symfony); run under PHP 8.2–8.5
+composer validate --strict --no-check-lock    # Validate composer.json
 ```
+
+CI runs the tests on PHP 8.2–8.6 with lowest and highest dependencies, plus the linters above and `composer audit`. Coverage is reported in the job summary and as a pull request comment.
 
 Contributions follow test-driven development and go through pull requests; see `AGENTS.md`.

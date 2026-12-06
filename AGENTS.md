@@ -4,12 +4,25 @@ This is the single source of agent instructions for this repository. `CLAUDE.md`
 
 ## Commands
 
-Requires PHP >= 8.2. The library has no runtime dependencies and, so far, no dev tooling or tests.
+Requires PHP >= 8.2. The library has no runtime dependencies.
 
 ```bash
-composer install     # Install dependencies / generate the autoloader
-composer validate    # Check composer.json
+composer install                                   # Install dependencies
+vendor/bin/phpunit                                 # Run all tests
+vendor/bin/phpunit tests/Model/VerdictTest.php     # One file
+vendor/bin/phpunit --filter testWrapsStatusFromSesValue tests/Model/VerdictTest.php  # One method
+vendor/bin/phpstan analyse                         # Static analysis (level 8)
+vendor/bin/php-cs-fixer fix                        # Apply code style (@Symfony)
+composer validate --strict --no-check-lock         # Check composer.json as CI does
 ```
+
+PHPUnit is configured strictly (`phpunit.xml`): `requireCoverageMetadata=true`, `failOnRisky=true`, `failOnWarning=true`. Every test class needs a `#[CoversClass]` (or equivalent) attribute or the suite fails.
+
+PHPStan existing errors live in `phpstan-baseline.neon`. New code must pass level 8 without adding to it. When you fix a baselined error, regenerate the baseline with `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon`.
+
+PHP-CS-Fixer supports PHP syntax only up to 8.5 and recommends running on the project's minimum PHP (8.2), which is what CI uses. Locally, run it under PHP 8.2–8.5 (e.g. `/opt/homebrew/opt/php@8.5/bin/php vendor/bin/php-cs-fixer fix`); a `vendor/` installed under a newer PHP may not load on 8.2.
+
+CI (`.github/workflows/ci.yml`) runs three parallel jobs: tests on PHP 8.2–8.6 with lowest and highest dependencies; lint (`composer validate`, `composer audit`, PHPStan, PHP-CS-Fixer); and coverage (pcov). Coverage goes to the job summary and a sticky PR comment, and the reports are uploaded as an artifact.
 
 ## Development Process
 
@@ -18,7 +31,9 @@ composer validate    # Check composer.json
 2. Write the minimal source code to make it pass.
 3. Refactor with the suite green.
 
-For type or docblock fixes, static analysis is the test: once PHPStan is set up, removing the baseline entry is the red step.
+For type or docblock fixes, PHPStan is the test: removing the baseline entry is the red step.
+
+Because coverage metadata is enforced, a new class starts with its test class carrying `#[CoversClass]`.
 
 **Never commit directly to `main`.** All changes go through a branch and pull request, one PR per independent change.
 
