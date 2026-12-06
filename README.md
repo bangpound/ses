@@ -16,7 +16,7 @@ The package is not on Packagist. Add the GitHub repository, then require it:
 
 ```bash
 composer config repositories.bangpound-ses vcs https://github.com/bangpound/ses
-composer require bangpound/ses:dev-main
+composer require bangpound/ses:^0.1
 ```
 
 ## How the models fit together
