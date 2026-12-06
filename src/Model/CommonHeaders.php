@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
-use DateTimeInterface;
-
 class CommonHeaders
 {
     /**
@@ -17,7 +15,7 @@ class CommonHeaders
      */
     public function __construct(
         public readonly string $messageId,
-        public readonly DateTimeInterface $date,
+        public readonly \DateTimeInterface $date,
         public readonly array $to,
         public readonly ?array $cc,
         public readonly ?array $bcc,
@@ -25,7 +23,7 @@ class CommonHeaders
         public readonly ?string $sender,
         public readonly ?string $returnPath,
         public readonly ?array $replyTo,
-        public readonly string $subject
+        public readonly string $subject,
     ) {
     }
 }

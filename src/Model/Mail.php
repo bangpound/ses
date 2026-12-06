@@ -17,7 +17,7 @@ class Mail
         public readonly \DateTimeInterface $timestamp,
         public readonly array $headers,
         public readonly CommonHeaders $commonHeaders,
-        public readonly bool $headersTruncated
+        public readonly bool $headersTruncated,
     ) {
     }
 }
