@@ -36,7 +36,7 @@ readonly class CommonHeaders
     {
         return new self(
             messageId: Payload::string($data, 'messageId'),
-            date: Payload::optionalDateTime($data, 'date'),
+            date: Payload::optionalRfc2822DateTime($data, 'date'),
             to: Payload::optionalStringList($data, 'to') ?? [],
             cc: Payload::optionalStringList($data, 'cc'),
             bcc: Payload::optionalStringList($data, 'bcc'),
