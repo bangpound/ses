@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Payload;
+
 readonly class Action
 {
     /**
@@ -24,5 +26,27 @@ readonly class Action
         public ?string $invocationType = null,
         public ?string $organizationArn = null,
     ) {
+    }
+
+    /**
+     * @param array<array-key, mixed> $data the receipt action object
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            type: Payload::string($data, 'type'),
+            topicArn: Payload::optionalString($data, 'topicArn'),
+            encoding: Payload::optionalString($data, 'encoding'),
+            bucketName: Payload::optionalString($data, 'bucketName'),
+            objectKey: Payload::optionalString($data, 'objectKey'),
+            objectKeyPrefix: Payload::optionalString($data, 'objectKeyPrefix'),
+            smtpReplyCode: Payload::optionalString($data, 'smtpReplyCode'),
+            statusCode: Payload::optionalString($data, 'statusCode'),
+            message: Payload::optionalString($data, 'message'),
+            sender: Payload::optionalString($data, 'sender'),
+            functionArn: Payload::optionalString($data, 'functionArn'),
+            invocationType: Payload::optionalString($data, 'invocationType'),
+            organizationArn: Payload::optionalString($data, 'organizationArn'),
+        );
     }
 }
