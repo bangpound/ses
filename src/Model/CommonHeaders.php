@@ -16,7 +16,7 @@ readonly class CommonHeaders
      * @param array<string>|null $replyTo
      */
     public function __construct(
-        public string $messageId,
+        public ?string $messageId,
         public ?\DateTimeInterface $date,
         public array $to,
         public ?array $cc,
@@ -25,7 +25,7 @@ readonly class CommonHeaders
         public ?string $sender,
         public ?string $returnPath,
         public ?array $replyTo,
-        public string $subject,
+        public ?string $subject,
     ) {
     }
 
@@ -35,8 +35,8 @@ readonly class CommonHeaders
     public static function fromArray(array $data): self
     {
         return new self(
-            messageId: Payload::string($data, 'messageId'),
-            date: Payload::optionalRfc2822DateTime($data, 'date'),
+            messageId: Payload::optionalString($data, 'messageId'),
+            date: Payload::lenientRfc2822DateTime($data, 'date'),
             to: Payload::optionalStringList($data, 'to') ?? [],
             cc: Payload::optionalStringList($data, 'cc'),
             bcc: Payload::optionalStringList($data, 'bcc'),
@@ -44,7 +44,7 @@ readonly class CommonHeaders
             sender: Payload::optionalString($data, 'sender'),
             returnPath: Payload::optionalString($data, 'returnPath'),
             replyTo: Payload::optionalStringList($data, 'replyTo'),
-            subject: Payload::optionalString($data, 'subject') ?? '',
+            subject: Payload::optionalString($data, 'subject'),
         );
     }
 }

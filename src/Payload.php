@@ -66,6 +66,14 @@ final class Payload
     }
 
     /**
+     * @param array<array-key, mixed> $data
+     */
+    public static function optionalBool(array $data, string $key): ?bool
+    {
+        return null === ($data[$key] ?? null) ? null : self::bool($data, $key);
+    }
+
+    /**
      * Strict ISO 8601 timestamp as SES sends it: Y-m-dTH:i:s, optional
      * fractional seconds (1-6 digits) and a required Z or +/-HH:MM (or
      * +/-HHMM) offset, optionally preceded by one space as in some AWS docs.
@@ -116,6 +124,26 @@ final class Payload
     public static function optionalRfc2822DateTime(array $data, string $key): ?\DateTimeImmutable
     {
         return null === ($data[$key] ?? null) ? null : self::rfc2822DateTime($data, $key);
+    }
+
+    /**
+     * Like optionalRfc2822DateTime, but a string that is not a valid RFC 2822
+     * date yields null. Real Date headers are often sloppy; a non-string value
+     * still throws.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    public static function lenientRfc2822DateTime(array $data, string $key): ?\DateTimeImmutable
+    {
+        if (!\is_string($data[$key] ?? null)) {
+            return self::optionalRfc2822DateTime($data, $key);
+        }
+
+        try {
+            return self::rfc2822DateTime($data, $key);
+        } catch (InvalidPayloadException) {
+            return null;
+        }
     }
 
     /**
