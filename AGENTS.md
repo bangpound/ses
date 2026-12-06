@@ -48,7 +48,7 @@ Two top-level payload shapes share `Mail`:
 
 `Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.). Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail. Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail.
 
-Immutability is expressed inconsistently: `Action`, `Event`, `Header`, and `ReceivedEmail` are `readonly class`; `Mail`, `CommonHeaders`, `Receipt`, and `Verdict` use per-property `readonly`.
+Models are `readonly class` with promoted constructor properties (subclasses of `Verdict` must be `readonly` too). New model classes follow the same style.
 
 ## Issue tracking
 
