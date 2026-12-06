@@ -7,8 +7,9 @@ namespace Bangpound\Ses\Model;
 class Mail
 {
     /**
-     * @param string[] $destination
-     * @param Header[] $headers
+     * @param string[]                         $destination
+     * @param Header[]                         $headers
+     * @param array<string, list<string>>|null $tags
      */
     public function __construct(
         public readonly array $destination,
@@ -18,6 +19,9 @@ class Mail
         public readonly array $headers,
         public readonly CommonHeaders $commonHeaders,
         public readonly bool $headersTruncated,
+        public readonly ?string $sourceArn = null,
+        public readonly ?string $sendingAccountId = null,
+        public readonly ?array $tags = null,
     ) {
     }
 }
