@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
-class RenderingFailure
+readonly class RenderingFailure
 {
+    public function __construct(
+        public string $templateName,
+        public string $errorMessage,
+    ) {
+    }
 }
