@@ -111,4 +111,20 @@ final class BounceTest extends TestCase
 
         BouncedRecipient::fromArray([]);
     }
+
+    public function testFromArrayReadsRemoteMtaIpFromNotifications(): void
+    {
+        $data = Fixtures::json('notifications/bounce');
+        \assert(\is_array($data['bounce']));
+
+        self::assertSame('127.0.2.0', Bounce::fromArray($data['bounce'])->remoteMtaIp);
+    }
+
+    public function testRemoteMtaIpIsNullForEventPublishing(): void
+    {
+        $data = Fixtures::json('events/bounce');
+        \assert(\is_array($data['bounce']));
+
+        self::assertNull(Bounce::fromArray($data['bounce'])->remoteMtaIp);
+    }
 }

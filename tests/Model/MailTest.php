@@ -133,4 +133,26 @@ final class MailTest extends TestCase
 
         Mail::fromArray($data['mail']);
     }
+
+    public function testFromArrayReadsNotificationOnlyFields(): void
+    {
+        $data = Fixtures::json('notifications/bounce');
+        \assert(\is_array($data['mail']));
+
+        $mail = Mail::fromArray($data['mail']);
+
+        self::assertSame('127.0.3.0', $mail->sourceIp);
+        self::assertSame('IAM_user_or_role_name', $mail->callerIdentity);
+    }
+
+    public function testNotificationOnlyFieldsAreNullForEventPublishing(): void
+    {
+        $data = Fixtures::json('events/bounce');
+        \assert(\is_array($data['mail']));
+
+        $mail = Mail::fromArray($data['mail']);
+
+        self::assertNull($mail->sourceIp);
+        self::assertNull($mail->callerIdentity);
+    }
 }

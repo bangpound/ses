@@ -24,6 +24,8 @@ readonly class Mail
         public ?string $sourceArn = null,
         public ?string $sendingAccountId = null,
         public ?array $tags = null,
+        public ?string $sourceIp = null,
+        public ?string $callerIdentity = null,
     ) {
     }
 
@@ -45,6 +47,8 @@ readonly class Mail
             sourceArn: Payload::optionalString($data, 'sourceArn'),
             sendingAccountId: Payload::optionalString($data, 'sendingAccountId'),
             tags: Payload::optionalStringListMap($data, 'tags'),
+            sourceIp: Payload::optionalString($data, 'sourceIp'),
+            callerIdentity: Payload::optionalString($data, 'callerIdentity'),
         );
     }
 }
