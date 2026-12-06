@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
-class Reject
+readonly class Reject
 {
+    public function __construct(
+        public string $reason,
+    ) {
+    }
 }
