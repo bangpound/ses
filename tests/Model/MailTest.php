@@ -29,4 +29,33 @@ final class MailTest extends TestCase
         self::assertSame('Test Subject', $mail->commonHeaders->subject);
         self::assertFalse($mail->headersTruncated);
     }
+
+    public function testSendingFieldsDefaultToNullForReceivedMail(): void
+    {
+        $mail = Fixtures::mail();
+
+        self::assertNull($mail->sourceArn);
+        self::assertNull($mail->sendingAccountId);
+        self::assertNull($mail->tags);
+    }
+
+    public function testExposesEventPublishingSendingFields(): void
+    {
+        $mail = new Mail(
+            destination: ['recipient@example.com'],
+            messageId: 'EXAMPLE7c191be45-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000',
+            source: 'sender@example.com',
+            timestamp: new \DateTimeImmutable('2017-08-05T00:41:02.669Z'),
+            headers: [],
+            commonHeaders: Fixtures::commonHeaders(),
+            headersTruncated: false,
+            sourceArn: 'arn:aws:ses:us-east-1:123456789012:identity/sender@example.com',
+            sendingAccountId: '123456789012',
+            tags: ['ses:configuration-set' => ['ConfigSet'], 'ses:source-ip' => ['192.0.2.0']],
+        );
+
+        self::assertSame('arn:aws:ses:us-east-1:123456789012:identity/sender@example.com', $mail->sourceArn);
+        self::assertSame('123456789012', $mail->sendingAccountId);
+        self::assertSame(['ses:configuration-set' => ['ConfigSet'], 'ses:source-ip' => ['192.0.2.0']], $mail->tags);
+    }
 }

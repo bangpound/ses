@@ -46,7 +46,7 @@ Two top-level payload shapes share `Mail`:
 - **`Event`** — SES event publishing. `eventType` plus `Mail`, and one nullable per-type object: `Bounce`, `Complaint`, `Delivery`, `Send`, `Reject`, `Open`, `Click`, `RenderingFailure` (the `failure` field), `DeliveryDelay`, `Subscription`. All of those per-type classes are currently empty stubs.
 - **`ReceivedEmail`** — SES email receiving. `notificationType`, `Receipt`, `Mail`, and optional raw `content`. `Receipt` holds the receipt-rule `Action` and four verdicts (`SpamVerdict`, `VirusVerdict`, `SpfVerdict`, `DkimVerdict`), each a subclass of abstract `Verdict` wrapping the `Verdicts` string enum (`PASS`, `FAIL`, `GRAY`, `PROCESSING_FAILED`).
 
-`Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.).
+`Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.). Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail. Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail.
 
 Immutability is expressed inconsistently: `Action`, `Event`, `Header`, and `ReceivedEmail` are `readonly class`; `Mail`, `CommonHeaders`, `Receipt`, and `Verdict` use per-property `readonly`.
 
