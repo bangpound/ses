@@ -16,5 +16,6 @@
     },
     "config": {
         "sort-packages": true
-    }
+    },
+    "license": "MIT"
 }
