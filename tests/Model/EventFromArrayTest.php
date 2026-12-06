@@ -109,4 +109,46 @@ final class EventFromArrayTest extends TestCase
 
         Event::fromArray($data);
     }
+
+    /**
+     * Identity feedback notifications (no event publishing) name the type field notificationType.
+     *
+     * @return iterable<string, array{string, string, string, class-string}>
+     */
+    public static function awsNotificationExamples(): iterable
+    {
+        yield 'Bounce with DSN' => ['notifications/bounce-with-dsn', 'Bounce', 'bounce', Bounce::class];
+        yield 'Bounce' => ['notifications/bounce', 'Bounce', 'bounce', Bounce::class];
+        yield 'Complaint with feedback report' => ['notifications/complaint-with-feedback-report', 'Complaint', 'complaint', Complaint::class];
+        yield 'Complaint' => ['notifications/complaint', 'Complaint', 'complaint', Complaint::class];
+        yield 'Delivery' => ['notifications/delivery', 'Delivery', 'delivery', Delivery::class];
+    }
+
+    /**
+     * @param class-string $class
+     */
+    #[DataProvider('awsNotificationExamples')]
+    public function testFromArrayAcceptsNotificationTypeInPlaceOfEventType(string $fixture, string $type, string $property, string $class): void
+    {
+        $this->testFromArrayBuildsOnlyTheObjectForItsEventType($fixture, $type, $property, $class);
+    }
+
+    public function testEventTypeWinsWhenBothKeysArePresent(): void
+    {
+        $data = Fixtures::json('events/bounce');
+        $data['notificationType'] = 'Something else';
+
+        self::assertSame('Bounce', Event::fromArray($data)->eventType);
+    }
+
+    public function testFromArrayRejectsMissingTypeNamingBothKeys(): void
+    {
+        $data = Fixtures::json('notifications/bounce');
+        unset($data['notificationType']);
+
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('Missing required key "eventType" (or "notificationType")');
+
+        Event::fromArray($data);
+    }
 }
