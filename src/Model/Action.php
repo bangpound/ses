@@ -10,7 +10,7 @@ readonly class Action
      * @param string $type The type of action that was executed. Possible values are S3, SNS, Bounce, Lambda, Stop, and WorkMail.
      */
     public function __construct(
-        public string  $type,
+        public string $type,
         public ?string $topicArn = null,
         public ?string $encoding = null,
         public ?string $bucketName = null,
@@ -22,7 +22,7 @@ readonly class Action
         public ?string $sender = null,
         public ?string $functionArn = null,
         public ?string $invocationType = null,
-        public ?string $organizationArn = null
+        public ?string $organizationArn = null,
     ) {
     }
 }

@@ -15,7 +15,7 @@ class Receipt
         public readonly SpamVerdict $spamVerdict,
         public readonly SpfVerdict $spfVerdict,
         public readonly \DateTimeInterface $timestamp,
-        public readonly VirusVerdict $virusVerdict
+        public readonly VirusVerdict $virusVerdict,
     ) {
     }
 }
