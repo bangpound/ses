@@ -26,4 +26,12 @@ final class InvalidPayloadException extends \InvalidArgumentException
     {
         return new self(\sprintf('Key "%s" must be a date: %s.', $key, $expected));
     }
+
+    /**
+     * The offending value is deliberately omitted: it is untrusted and unbounded.
+     */
+    public static function unknownValue(string $key, string $expected): self
+    {
+        return new self(\sprintf('Key "%s" must be one of %s.', $key, $expected));
+    }
 }
