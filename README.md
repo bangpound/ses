@@ -34,7 +34,7 @@ ReceivedEmail                  (SES email receiving)
 ├── notificationType: string
 ├── receipt: Receipt
 │   ├── action: Action          (S3, SNS, Bounce, Lambda, Stop, WorkMail)
-│   ├── spamVerdict / virusVerdict / spfVerdict / dkimVerdict
+│   ├── spamVerdict / virusVerdict / spfVerdict / dkimVerdict / dmarcVerdict
 │   │       each a Verdict wrapping the Verdicts enum
 │   │       (PASS, FAIL, GRAY, PROCESSING_FAILED)
 │   └── dmarcPolicy, processingTimeMillis, recipients, timestamp
