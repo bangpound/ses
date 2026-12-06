@@ -1,10 +1,8 @@
 {
     "name": "bangpound/ses",
-    "autoload": {
-        "psr-4": {
-            "Bangpound\\Ses\\": "src/"
-        }
-    },
+    "type": "library",
+    "description": "PHP value objects for Amazon SES event and email-receiving notifications",
+    "license": "MIT",
     "authors": [
         {
             "name": "Benjamin J Doherty",
@@ -14,8 +12,22 @@
     "require": {
         "php": ">=8.2.0"
     },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5 || ^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Bangpound\\Ses\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Bangpound\\Ses\\Tests\\": "tests/"
+        }
+    },
     "config": {
         "sort-packages": true
-    },
-    "license": "MIT"
+    }
 }
