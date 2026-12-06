@@ -92,7 +92,7 @@ try {
 }
 ```
 
-`Event::fromArray()` accepts both event-publishing records (`eventType`) and identity feedback notifications, which name the same field `notificationType`. It requires a `mail` key, so SES's `AmazonSnsSubscriptionSucceeded` test notification is rejected with `InvalidPayloadException`; check the type first as above. Timestamps are built as `DateTimeImmutable` (the properties are typed `DateTimeInterface`); optional fields absent from the payload are `null`.
+`Event::fromArray()` accepts both event-publishing records (`eventType`) and identity feedback notifications, which name the same field `notificationType`. It requires a `mail` key, so SES's `AmazonSnsSubscriptionSucceeded` test notification is rejected with `InvalidPayloadException`; check the type first as above. Timestamps are `DateTimeImmutable` (the properties are typed `DateTimeImmutable`); optional fields absent from the payload are `null`.
 
 ## Security
 

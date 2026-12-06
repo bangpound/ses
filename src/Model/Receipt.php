@@ -6,10 +6,16 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The receipt object of an email receiving notification: how the receipt rule handled the message.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/receiving-email-notifications-contents.html
+ */
 readonly class Receipt
 {
     /**
-     * @param list<string> $recipients
+     * @param string|null  $dmarcPolicy the sending domain's DMARC policy: none, quarantine or reject; only present if the message fails DMARC authentication
+     * @param list<string> $recipients  the envelope RCPT TO addresses matched by the receipt rule; may differ from Mail::$destination
      */
     public function __construct(
         public Action $action,
@@ -20,7 +26,7 @@ readonly class Receipt
         public array $recipients,
         public SpamVerdict $spamVerdict,
         public SpfVerdict $spfVerdict,
-        public \DateTimeInterface $timestamp,
+        public \DateTimeImmutable $timestamp,
         public VirusVerdict $virusVerdict,
     ) {
     }

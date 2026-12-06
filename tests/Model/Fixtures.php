@@ -89,7 +89,6 @@ final class Fixtures
         $data = json_decode((string) file_get_contents(__DIR__.'/../fixtures/'.$name.'.json'), true, flags: \JSON_THROW_ON_ERROR);
         \assert(\is_array($data));
 
-        /* @var array<string, mixed> $data */
         return $data;
     }
 }

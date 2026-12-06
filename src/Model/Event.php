@@ -7,6 +7,17 @@ namespace Bangpound\Ses\Model;
 use Bangpound\Ses\Exception\InvalidPayloadException;
 use Bangpound\Ses\Payload;
 
+/**
+ * An Amazon SES email sending event: the top-level JSON object of an event-publishing record
+ * or of an identity feedback notification (bounce, complaint or delivery).
+ *
+ * Exactly the per-type object matching eventType is set; the others are null. The type field is
+ * named eventType when event publishing is set up and notificationType for identity feedback
+ * notifications.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ * @see https://docs.aws.amazon.com/ses/latest/dg/notification-contents.html
+ */
 readonly class Event
 {
     public function __construct(

@@ -6,8 +6,18 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * An Amazon SES email receiving notification (the top-level JSON object, notificationType "Received").
+ *
+ * The raw content is present only if the notification was triggered by an SNS receipt rule action.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/receiving-email-notifications-contents.html
+ */
 readonly class ReceivedEmail
 {
+    /**
+     * @param string|null $content the raw, unmodified MIME email; only present if the notification was triggered by an SNS action
+     */
     public function __construct(
         public string $notificationType,
         public Receipt $receipt,

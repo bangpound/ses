@@ -6,13 +6,22 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The delivery object of a Delivery event or delivery notification.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ * @see https://docs.aws.amazon.com/ses/latest/dg/notification-contents.html
+ */
 readonly class Delivery
 {
     /**
+     * @param int          $processingTimeMillis milliseconds between SES accepting the request and passing the message to the recipient's mail server
      * @param list<string> $recipients
+     * @param string       $reportingMTA         host name of the SES mail server that sent the mail
+     * @param string       $remoteMtaIp          IP address of the MTA to which SES delivered the email
      */
     public function __construct(
-        public \DateTimeInterface $timestamp,
+        public \DateTimeImmutable $timestamp,
         public int $processingTimeMillis,
         public array $recipients,
         public string $smtpResponse,

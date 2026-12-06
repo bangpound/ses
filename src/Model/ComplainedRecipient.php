@@ -6,6 +6,15 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * One entry of Complaint::$complainedRecipients.
+ *
+ * Most ISPs redact the complaining address, so this lists recipients who may have complained,
+ * based on the original recipients and the complaining ISP.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ * @see https://docs.aws.amazon.com/ses/latest/dg/notification-contents.html
+ */
 readonly class ComplainedRecipient
 {
     public function __construct(

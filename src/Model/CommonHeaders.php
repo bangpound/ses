@@ -6,18 +6,30 @@ namespace Bangpound\Ses\Model;
 
 use Bangpound\Ses\Payload;
 
+/**
+ * The mail.commonHeaders object: the email's commonly used headers, keyed by lower camel case name.
+ *
+ * The fields present vary with what the original email contained, so absent ones are null (to and
+ * from default to an empty list). Event publishing and feedback notifications describe the original
+ * message; for received mail, SES describes date as when it received the message.
+ *
+ * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
+ * @see https://docs.aws.amazon.com/ses/latest/dg/notification-contents.html
+ * @see https://docs.aws.amazon.com/ses/latest/dg/receiving-email-notifications-contents.html
+ */
 readonly class CommonHeaders
 {
     /**
-     * @param array<string>      $to
-     * @param array<string>|null $cc
-     * @param array<string>|null $bcc
-     * @param array<string>      $from
-     * @param array<string>|null $replyTo
+     * @param \DateTimeImmutable|null $date    null when absent or not parseable as an RFC 2822 date
+     * @param list<string>            $to
+     * @param list<string>|null       $cc
+     * @param list<string>|null       $bcc
+     * @param list<string>            $from
+     * @param list<string>|null       $replyTo
      */
     public function __construct(
         public ?string $messageId,
-        public ?\DateTimeInterface $date,
+        public ?\DateTimeImmutable $date,
         public array $to,
         public ?array $cc,
         public ?array $bcc,
