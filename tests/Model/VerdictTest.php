@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Tests\Model;
 
+use Bangpound\Ses\Exception\InvalidPayloadException;
 use Bangpound\Ses\Model\DkimVerdict;
 use Bangpound\Ses\Model\DmarcVerdict;
 use Bangpound\Ses\Model\SpamVerdict;
@@ -13,6 +14,7 @@ use Bangpound\Ses\Model\Verdicts;
 use Bangpound\Ses\Model\VirusVerdict;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Verdict::class)]
@@ -21,6 +23,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SpamVerdict::class)]
 #[CoversClass(SpfVerdict::class)]
 #[CoversClass(VirusVerdict::class)]
+#[UsesClass(InvalidPayloadException::class)]
+#[UsesClass(\Bangpound\Ses\Payload::class)]
 final class VerdictTest extends TestCase
 {
     /**
@@ -44,5 +48,36 @@ final class VerdictTest extends TestCase
         $verdict = new $class(Verdicts::from('PROCESSING_FAILED'));
 
         self::assertSame(Verdicts::PROCESSING_FAILED, $verdict->status);
+    }
+
+    /**
+     * @param class-string<Verdict> $class
+     */
+    #[DataProvider('verdictClasses')]
+    public function testFromArrayBuildsConcreteVerdictFromStatus(string $class): void
+    {
+        $verdict = $class::fromArray(['status' => 'GRAY']);
+
+        self::assertInstanceOf($class, $verdict);
+        self::assertSame(Verdicts::GRAY, $verdict->status);
+    }
+
+    /**
+     * @param class-string<Verdict> $class
+     */
+    #[DataProvider('verdictClasses')]
+    public function testFromArrayRejectsUnknownStatus(string $class): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('status');
+
+        $class::fromArray(['status' => 'MAYBE']);
+    }
+
+    public function testFromArrayRequiresStatus(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        DkimVerdict::fromArray([]);
     }
 }

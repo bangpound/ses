@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Exception\InvalidPayloadException;
+use Bangpound\Ses\Payload;
+
+/**
+ * @phpstan-consistent-constructor
+ */
 abstract readonly class Verdict
 {
     /**
@@ -11,5 +17,15 @@ abstract readonly class Verdict
      */
     public function __construct(public Verdicts $status)
     {
+    }
+
+    /**
+     * @param array<array-key, mixed> $data the verdict object
+     */
+    public static function fromArray(array $data): static
+    {
+        $status = Payload::string($data, 'status');
+
+        return new static(Verdicts::tryFrom($status) ?? throw new InvalidPayloadException(\sprintf('Key "status" must be a known verdict, "%s" given.', $status)));
     }
 }

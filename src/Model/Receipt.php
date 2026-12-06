@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Payload;
+
 readonly class Receipt
 {
     /**
@@ -21,5 +23,24 @@ readonly class Receipt
         public \DateTimeInterface $timestamp,
         public VirusVerdict $virusVerdict,
     ) {
+    }
+
+    /**
+     * @param array<array-key, mixed> $data the receipt object
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            action: Action::fromArray(Payload::object($data, 'action')),
+            dkimVerdict: DkimVerdict::fromArray(Payload::object($data, 'dkimVerdict')),
+            dmarcPolicy: Payload::optionalString($data, 'dmarcPolicy'),
+            dmarcVerdict: DmarcVerdict::fromArray(Payload::object($data, 'dmarcVerdict')),
+            processingTimeMillis: Payload::int($data, 'processingTimeMillis'),
+            recipients: Payload::stringList($data, 'recipients'),
+            spamVerdict: SpamVerdict::fromArray(Payload::object($data, 'spamVerdict')),
+            spfVerdict: SpfVerdict::fromArray(Payload::object($data, 'spfVerdict')),
+            timestamp: Payload::dateTime($data, 'timestamp'),
+            virusVerdict: VirusVerdict::fromArray(Payload::object($data, 'virusVerdict')),
+        );
     }
 }
