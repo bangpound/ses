@@ -20,7 +20,7 @@ Composer script shortcuts: `composer test` (phpunit), `composer stan` (phpstan a
 
 PHPUnit is configured strictly (`phpunit.xml`): `requireCoverageMetadata=true`, `failOnRisky=true`, `failOnWarning=true`. Every test class needs a `#[CoversClass]` (or equivalent) attribute or the suite fails.
 
-PHPStan existing errors live in `phpstan-baseline.neon`. New code must pass level 8 without adding to it. When you fix a baselined error, regenerate the baseline with `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon`.
+`phpstan-baseline.neon` is currently empty. New code must pass level 8 without adding to it. If a baseline entry ever exists and you fix it, regenerate the baseline with `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon`.
 
 PHP-CS-Fixer supports PHP syntax only up to 8.5 and recommends running on the project's minimum PHP (8.2), which is what CI uses. Locally, run it under PHP 8.2–8.5 (e.g. `/opt/homebrew/opt/php@8.5/bin/php vendor/bin/php-cs-fixer fix`); a `vendor/` installed under a newer PHP may not load on 8.2.
 
@@ -43,16 +43,18 @@ Because coverage metadata is enforced, a new class starts with its test class ca
 
 Plain PHP value objects for Amazon SES notification payloads (namespace `Bangpound\Ses\`, PSR-4 from `src/`). Models live in `src/Model/`; constructor parameters mirror the JSON field names AWS sends.
 
-Two top-level payload shapes share `Mail`:
+Two top-level payload shapes share `Mail` (identity feedback notifications parse as `Event`):
 
 - **`Event`** — SES event publishing. `eventType` plus `Mail`, and one nullable per-type object: `Bounce`, `Complaint`, `Delivery`, `Send`, `Reject`, `Open`, `Click`, `RenderingFailure` (the `failure` field), `DeliveryDelay`, `Subscription`. Each per-type class models the matching SES object's fields; list fields hold nested recipient classes (`BouncedRecipient`, `ComplainedRecipient`, `DelayedRecipient`), and `Subscription` holds `TopicPreferences` → `TopicSubscriptionStatus`. `Send` is intentionally empty: SES documents the send object as always empty.
 - **`ReceivedEmail`** — SES email receiving. `notificationType`, `Receipt`, `Mail`, and optional raw `content`. `Receipt` holds the receipt-rule `Action` and five verdicts (`SpamVerdict`, `VirusVerdict`, `SpfVerdict`, `DkimVerdict`, `DmarcVerdict`), each a subclass of abstract `Verdict` wrapping the `Verdicts` string enum (`PASS`, `FAIL`, `GRAY`, `PROCESSING_FAILED`).
 
-`Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.). Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail. Event-publishing records also set `sourceArn`, `sendingAccountId`, and `tags`; these are null on received mail.
+`Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.). `sourceArn` and `sendingAccountId` appear in event-publishing records and identity feedback notifications; `tags` only in event-publishing records; `sourceIp` and `callerIdentity` only in identity feedback notifications. All five are optional (null when absent, and always null on received mail).
+
+Models are `readonly class` with promoted constructor properties (subclasses of `Verdict` must be `readonly` too). New model classes follow the same style.
 
 ### Building models from JSON
 
-Every model has `public static function fromArray(array $data): self` (`Verdict::fromArray` returns `static`) that reads its own keys and calls the nested models' `fromArray`. Top-level entry points are `Event::fromArray()` (accepts `eventType` or legacy `notificationType`) and `ReceivedEmail::fromArray()`.
+Every model has `public static function fromArray(array $data): self` (`Verdict::fromArray` returns `static`) that reads its own keys and calls the nested models' `fromArray`. Top-level entry points are `Event::fromArray()` (accepts `eventType` for event publishing or `notificationType` for identity feedback notifications) and `ReceivedEmail::fromArray()`.
 
 - Typed key access goes through `src/Payload.php` (`@internal`): `Payload::string/int/bool/dateTime/stringList/object/objectList/stringListMap` throw `Exception\InvalidPayloadException` for a missing key or wrong type; `optional*` variants return `null` for a missing or null key. Use these rather than reading `$data[...]` directly so PHPStan level 8 stays clean.
 - A field is required in `fromArray` exactly when the constructor parameter is non-nullable. If a real payload omits a "required" field, make the model nullable first (with a test), don't default it in `fromArray`.
@@ -60,8 +62,6 @@ Every model has `public static function fromArray(array $data): self` (`Verdict:
 ### Test fixtures
 
 `tests/fixtures/{events,receiving,notifications}/*.json` are the example payloads copied verbatim from the AWS SES docs (event publishing, email receiving, identity feedback notifications). Load them with `Fixtures::json('events/bounce')` (`tests/Model/Fixtures.php`). Every model test asserts against these rather than hand-written payloads, and new fields should be verified against them.
-
-Models are `readonly class` with promoted constructor properties (subclasses of `Verdict` must be `readonly` too). New model classes follow the same style.
 
 ## Issue tracking
 
