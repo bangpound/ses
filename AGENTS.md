@@ -1,5 +1,42 @@
 # Agent Instructions
 
+This is the single source of agent instructions for this repository. `CLAUDE.md` only points here — edit this file, not that one.
+
+## Commands
+
+Requires PHP >= 8.2. The library has no runtime dependencies and, so far, no dev tooling or tests.
+
+```bash
+composer install     # Install dependencies / generate the autoloader
+composer validate    # Check composer.json
+```
+
+## Development Process
+
+**TDD is mandatory.** Every feature or bug fix follows red → green → refactor:
+1. Write a failing test first and confirm it fails for the right reason.
+2. Write the minimal source code to make it pass.
+3. Refactor with the suite green.
+
+For type or docblock fixes, static analysis is the test: once PHPStan is set up, removing the baseline entry is the red step.
+
+**Never commit directly to `main`.** All changes go through a branch and pull request, one PR per independent change.
+
+## Architecture
+
+Plain PHP value objects for Amazon SES notification payloads (namespace `Bangpound\Ses\`, PSR-4 from `src/`). Everything lives in `src/Model/`; there is no parsing or hydration code yet. The constructors mirror the JSON field names AWS sends, and the `@todo` on `Verdict` notes the intent to hydrate them with Symfony Serializer (not a dependency).
+
+Two top-level payload shapes share `Mail`:
+
+- **`Event`** — SES event publishing. `eventType` plus `Mail`, and one nullable per-type object: `Bounce`, `Complaint`, `Delivery`, `Send`, `Reject`, `Open`, `Click`, `RenderingFailure` (the `failure` field), `DeliveryDelay`, `Subscription`. All of those per-type classes are currently empty stubs.
+- **`ReceivedEmail`** — SES email receiving. `notificationType`, `Receipt`, `Mail`, and optional raw `content`. `Receipt` holds the receipt-rule `Action` and four verdicts (`SpamVerdict`, `VirusVerdict`, `SpfVerdict`, `DkimVerdict`), each a subclass of abstract `Verdict` wrapping the `Verdicts` string enum (`PASS`, `FAIL`, `GRAY`, `PROCESSING_FAILED`).
+
+`Mail` carries the original message metadata: `destination`, `headers` (list of `Header` name/value pairs), and `CommonHeaders` (parsed `from`/`to`/`subject`/etc.).
+
+Immutability is expressed inconsistently: `Action`, `Event`, `Header`, and `ReceivedEmail` are `readonly class`; `Mail`, `CommonHeaders`, `Receipt`, and `Verdict` use per-property `readonly`.
+
+## Issue tracking
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 > **Architecture in one line:** Issues live in a local Dolt database
