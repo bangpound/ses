@@ -6,6 +6,9 @@ namespace Bangpound\Ses\Model;
 
 class Receipt
 {
+    /**
+     * @param list<string> $recipients
+     */
     public function __construct(
         public readonly Action $action,
         public readonly DkimVerdict $dkimVerdict,
