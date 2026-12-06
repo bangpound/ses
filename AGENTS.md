@@ -16,6 +16,8 @@ vendor/bin/php-cs-fixer fix                        # Apply code style (@Symfony)
 composer validate --strict --no-check-lock         # Check composer.json as CI does
 ```
 
+Composer script shortcuts: `composer test` (phpunit), `composer stan` (phpstan analyse), `composer cs` (php-cs-fixer fix).
+
 PHPUnit is configured strictly (`phpunit.xml`): `requireCoverageMetadata=true`, `failOnRisky=true`, `failOnWarning=true`. Every test class needs a `#[CoversClass]` (or equivalent) attribute or the suite fails.
 
 PHPStan existing errors live in `phpstan-baseline.neon`. New code must pass level 8 without adding to it. When you fix a baselined error, regenerate the baseline with `vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline.neon`.

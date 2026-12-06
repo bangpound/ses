@@ -12,3 +12,5 @@
 /composer.lock
 /vendor
 .DS_Store
+.idea/
+.remember/
