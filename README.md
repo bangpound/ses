@@ -53,7 +53,7 @@ ReceivedEmail                  (SES email receiving)
 Mail
 ├── destination, messageId, source, timestamp, headersTruncated
 ├── headers: Header[]           (name/value pairs)
-├── commonHeaders: CommonHeaders (from, to, cc, bcc, subject, …)
+├── commonHeaders: ?CommonHeaders (from, to, cc, bcc, subject, date?, …)
 └── sourceArn, sendingAccountId, tags  (event publishing only; null otherwise)
 ```
 

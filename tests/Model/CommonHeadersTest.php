@@ -26,4 +26,22 @@ final class CommonHeadersTest extends TestCase
         self::assertNull($headers->replyTo);
         self::assertSame('Test Subject', $headers->subject);
     }
+
+    public function testDateIsOptionalBecauseEventPublishingOmitsIt(): void
+    {
+        $headers = new CommonHeaders(
+            messageId: 'EXAMPLE7c191be45-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000',
+            date: null,
+            to: ['recipient@example.com'],
+            cc: null,
+            bcc: null,
+            from: ['Sender Name <sender@example.com>'],
+            sender: null,
+            returnPath: null,
+            replyTo: null,
+            subject: 'Message sent from Amazon SES',
+        );
+
+        self::assertNull($headers->date);
+    }
 }

@@ -15,7 +15,7 @@ readonly class CommonHeaders
      */
     public function __construct(
         public string $messageId,
-        public \DateTimeInterface $date,
+        public ?\DateTimeInterface $date,
         public array $to,
         public ?array $cc,
         public ?array $bcc,

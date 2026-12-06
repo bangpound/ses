@@ -26,7 +26,7 @@ final class MailTest extends TestCase
         self::assertEquals(new \DateTimeImmutable('2015-09-11T20:32:33.936Z'), $mail->timestamp);
         self::assertCount(2, $mail->headers);
         self::assertSame('Return-Path', $mail->headers[0]->name);
-        self::assertSame('Test Subject', $mail->commonHeaders->subject);
+        self::assertSame('Test Subject', $mail->commonHeaders?->subject);
         self::assertFalse($mail->headersTruncated);
     }
 
@@ -57,5 +57,21 @@ final class MailTest extends TestCase
         self::assertSame('arn:aws:ses:us-east-1:123456789012:identity/sender@example.com', $mail->sourceArn);
         self::assertSame('123456789012', $mail->sendingAccountId);
         self::assertSame(['ses:configuration-set' => ['ConfigSet'], 'ses:source-ip' => ['192.0.2.0']], $mail->tags);
+    }
+
+    public function testCommonHeadersAreOptionalBecauseSomeEventsOmitThem(): void
+    {
+        $mail = new Mail(
+            destination: ['recipient@example.com'],
+            messageId: 'EXAMPLE7c191be45-e9aedb9a-02f9-4d12-a87d-dd0099a07f8a-000000',
+            source: 'sender@example.com',
+            timestamp: new \DateTimeImmutable('2020-06-16T00:15:40.641Z'),
+            headers: [],
+            commonHeaders: null,
+            headersTruncated: false,
+        );
+
+        self::assertSame([], $mail->headers);
+        self::assertNull($mail->commonHeaders);
     }
 }

@@ -17,7 +17,7 @@ readonly class Mail
         public string $source,
         public \DateTimeInterface $timestamp,
         public array $headers,
-        public CommonHeaders $commonHeaders,
+        public ?CommonHeaders $commonHeaders,
         public bool $headersTruncated,
         public ?string $sourceArn = null,
         public ?string $sendingAccountId = null,
