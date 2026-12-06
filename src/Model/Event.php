@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Payload;
+
 readonly class Event
 {
     public function __construct(
@@ -20,5 +22,43 @@ readonly class Event
         public ?DeliveryDelay $deliveryDelay = null,
         public ?Subscription $subscription = null,
     ) {
+    }
+
+    /**
+     * Builds an event from a decoded SES event-publishing record.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            eventType: Payload::string($data, 'eventType'),
+            mail: Mail::fromArray(Payload::object($data, 'mail')),
+            bounce: self::optional($data, 'bounce', Bounce::fromArray(...)),
+            complaint: self::optional($data, 'complaint', Complaint::fromArray(...)),
+            delivery: self::optional($data, 'delivery', Delivery::fromArray(...)),
+            send: self::optional($data, 'send', Send::fromArray(...)),
+            reject: self::optional($data, 'reject', Reject::fromArray(...)),
+            open: self::optional($data, 'open', Open::fromArray(...)),
+            click: self::optional($data, 'click', Click::fromArray(...)),
+            failure: self::optional($data, 'failure', RenderingFailure::fromArray(...)),
+            deliveryDelay: self::optional($data, 'deliveryDelay', DeliveryDelay::fromArray(...)),
+            subscription: self::optional($data, 'subscription', Subscription::fromArray(...)),
+        );
+    }
+
+    /**
+     * @template T
+     *
+     * @param array<array-key, mixed>           $data
+     * @param \Closure(array<string, mixed>): T $factory
+     *
+     * @return T|null
+     */
+    private static function optional(array $data, string $key, \Closure $factory): mixed
+    {
+        $object = Payload::optionalObject($data, $key);
+
+        return null === $object ? null : $factory($object);
     }
 }
