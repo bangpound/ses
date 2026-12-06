@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Exception\InvalidPayloadException;
 use Bangpound\Ses\Payload;
 
 readonly class Event
@@ -25,14 +26,15 @@ readonly class Event
     }
 
     /**
-     * Builds an event from a decoded SES event-publishing record.
+     * Builds an event from a decoded SES event-publishing record, or from an
+     * identity feedback notification, which names the type field notificationType.
      *
      * @param array<array-key, mixed> $data
      */
     public static function fromArray(array $data): self
     {
         return new self(
-            eventType: Payload::string($data, 'eventType'),
+            eventType: self::type($data),
             mail: Mail::fromArray(Payload::object($data, 'mail')),
             bounce: self::optional($data, 'bounce', Bounce::fromArray(...)),
             complaint: self::optional($data, 'complaint', Complaint::fromArray(...)),
@@ -60,5 +62,19 @@ readonly class Event
         $object = Payload::optionalObject($data, $key);
 
         return null === $object ? null : $factory($object);
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private static function type(array $data): string
+    {
+        foreach (['eventType', 'notificationType'] as $key) {
+            if (\array_key_exists($key, $data)) {
+                return Payload::string($data, $key);
+            }
+        }
+
+        throw new InvalidPayloadException('Missing required key "eventType" (or "notificationType").');
     }
 }
