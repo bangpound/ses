@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
-class CommonHeaders
+readonly class CommonHeaders
 {
     /**
      * @param array<string>      $to
@@ -14,16 +14,16 @@ class CommonHeaders
      * @param array<string>|null $replyTo
      */
     public function __construct(
-        public readonly string $messageId,
-        public readonly \DateTimeInterface $date,
-        public readonly array $to,
-        public readonly ?array $cc,
-        public readonly ?array $bcc,
-        public readonly array $from,
-        public readonly ?string $sender,
-        public readonly ?string $returnPath,
-        public readonly ?array $replyTo,
-        public readonly string $subject,
+        public string $messageId,
+        public \DateTimeInterface $date,
+        public array $to,
+        public ?array $cc,
+        public ?array $bcc,
+        public array $from,
+        public ?string $sender,
+        public ?string $returnPath,
+        public ?array $replyTo,
+        public string $subject,
     ) {
     }
 }
