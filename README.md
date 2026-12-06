@@ -12,11 +12,8 @@ There are no runtime dependencies.
 
 ## Installation
 
-The package is not on Packagist. Add the GitHub repository, then require it:
-
 ```bash
-composer config repositories.bangpound-ses vcs https://github.com/bangpound/ses
-composer require bangpound/ses:^0.1
+composer require bangpound/ses
 ```
 
 ## How the models fit together
