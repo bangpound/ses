@@ -74,6 +74,18 @@ final class VerdictTest extends TestCase
         $class::fromArray(['status' => 'MAYBE']);
     }
 
+    public function testFromArrayDoesNotEchoUntrustedStatusInMessage(): void
+    {
+        try {
+            DkimVerdict::fromArray(['status' => "x\n[CRITICAL] forged"]);
+            self::fail('Expected InvalidPayloadException.');
+        } catch (InvalidPayloadException $e) {
+            self::assertStringNotContainsString('forged', $e->getMessage());
+            self::assertStringNotContainsString("\n", $e->getMessage());
+            self::assertStringContainsString('PASS, FAIL, GRAY, PROCESSING_FAILED', $e->getMessage());
+        }
+    }
+
     public function testFromArrayRequiresStatus(): void
     {
         $this->expectException(InvalidPayloadException::class);

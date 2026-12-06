@@ -26,6 +26,6 @@ abstract readonly class Verdict
     {
         $status = Payload::string($data, 'status');
 
-        return new static(Verdicts::tryFrom($status) ?? throw new InvalidPayloadException(\sprintf('Key "status" must be a known verdict, "%s" given.', $status)));
+        return new static(Verdicts::tryFrom($status) ?? throw InvalidPayloadException::unknownValue('status', implode(', ', array_column(Verdicts::cases(), 'value'))));
     }
 }
