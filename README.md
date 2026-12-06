@@ -51,37 +51,58 @@ Mail
 ├── destination, messageId, source, timestamp, headersTruncated
 ├── headers: Header[]           (name/value pairs)
 ├── commonHeaders: ?CommonHeaders (from, to, cc, bcc, subject, date?, …)
-├── sourceArn, sendingAccountId, tags  (event publishing only; null otherwise)
-└── sourceIp, callerIdentity          (feedback notifications only; null otherwise)
+├── sendingAccountId, sourceArn   (event publishing and feedback notifications; null on received mail;
+│                                  sourceArn is also absent from the open and click examples)
+├── tags                          (event publishing only; null on notifications and received mail)
+└── sourceIp, callerIdentity      (feedback notifications only; null otherwise)
 ```
 
 ## Usage
 
-SES delivers notifications through SNS; the SES JSON is the SNS message's `Message` string. Decode it and pass it to `fromArray()`:
+SES delivers notifications through SNS. The SES JSON is the `Message` string of the SNS envelope (or the whole request/queue body when SNS raw message delivery is enabled). This library starts after that: pass the decoded `Message` to `fromArray()`.
 
 ```php
 use Bangpound\Ses\Exception\InvalidPayloadException;
 use Bangpound\Ses\Model\Event;
 use Bangpound\Ses\Model\ReceivedEmail;
 
-$data = json_decode($snsMessage, true, flags: JSON_THROW_ON_ERROR);
-
+// $message: the SNS envelope's "Message" string (after you verified the envelope, see Security)
 try {
-    if (($data['notificationType'] ?? null) === 'Received') {
-        $email = ReceivedEmail::fromArray($data);   // email receiving
+    $data = json_decode($message, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($data)) {
+        throw new InvalidPayloadException('Expected a JSON object.');
+    }
+
+    $type = $data['notificationType'] ?? $data['eventType'] ?? null;
+    if ('AmazonSnsSubscriptionSucceeded' === $type) {
+        return; // SES test message sent when a topic is subscribed; it has no "mail" key
+    }
+
+    if ('Received' === $type) {
+        $email = ReceivedEmail::fromArray($data);     // email receiving
         $spam = $email->receipt->spamVerdict->status; // Verdicts::PASS, ...
     } else {
-        $event = Event::fromArray($data);            // event publishing or feedback notification
+        $event = Event::fromArray($data);             // event publishing or feedback notification
         foreach ($event->bounce?->bouncedRecipients ?? [] as $recipient) {
             echo $recipient->emailAddress, "\n";
         }
     }
-} catch (InvalidPayloadException $e) {
-    // a required key is missing or has the wrong type; the message names the key
+} catch (\JsonException | InvalidPayloadException $e) {
+    // not JSON, or a required key is missing or has the wrong type; for the latter the message names the key
 }
 ```
 
-`Event::fromArray()` accepts both event-publishing records (`eventType`) and identity feedback notifications, which name the same field `notificationType`. Timestamps become `DateTimeImmutable`; optional fields absent from the payload are `null`.
+`Event::fromArray()` accepts both event-publishing records (`eventType`) and identity feedback notifications, which name the same field `notificationType`. It requires a `mail` key, so SES's `AmazonSnsSubscriptionSucceeded` test notification is rejected with `InvalidPayloadException`; check the type first as above. Timestamps are built as `DateTimeImmutable` (the properties are typed `DateTimeInterface`); optional fields absent from the payload are `null`.
+
+## Security
+
+This library only maps an already-decoded SES payload to objects. It does not:
+
+- verify SNS message signatures or check the `TopicArn`;
+- handle `SubscriptionConfirmation` or `UnsubscribeConfirmation` messages;
+- unwrap the SNS envelope or an SQS message body.
+
+Verify the SNS signature (for example with `aws/aws-php-sns-message-validator`) and check that the message comes from your topic before trusting any content. Every string field (subjects, addresses, headers, diagnostic codes, raw `content`) can be influenced by an attacker, especially on received mail and bounces: escape them before rendering or logging.
 
 ## Framework integration
 
