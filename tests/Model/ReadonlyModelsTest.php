@@ -4,16 +4,6 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Tests\Model;
 
-use Bangpound\Ses\Model\CommonHeaders;
-use Bangpound\Ses\Model\DkimVerdict;
-use Bangpound\Ses\Model\DmarcVerdict;
-use Bangpound\Ses\Model\Mail;
-use Bangpound\Ses\Model\Receipt;
-use Bangpound\Ses\Model\Send;
-use Bangpound\Ses\Model\SpamVerdict;
-use Bangpound\Ses\Model\SpfVerdict;
-use Bangpound\Ses\Model\Verdict;
-use Bangpound\Ses\Model\VirusVerdict;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -22,24 +12,24 @@ use PHPUnit\Framework\TestCase;
 final class ReadonlyModelsTest extends TestCase
 {
     /**
+     * Every class in src/Model, so new models are checked automatically.
+     *
      * @return iterable<string, array{class-string}>
      */
     public static function modelClasses(): iterable
     {
-        foreach ([
-            CommonHeaders::class,
-            DkimVerdict::class,
-            DmarcVerdict::class,
-            Mail::class,
-            Receipt::class,
-            Send::class,
-            SpamVerdict::class,
-            SpfVerdict::class,
-            Verdict::class,
-            VirusVerdict::class,
-        ] as $class) {
+        foreach (glob(__DIR__.'/../../src/Model/*.php') ?: [] as $file) {
+            $class = 'Bangpound\\Ses\\Model\\'.basename($file, '.php');
+            if (!class_exists($class) || enum_exists($class)) {
+                continue; // enums are implicitly immutable and cannot be readonly classes
+            }
             yield $class => [$class];
         }
+    }
+
+    public function testFindsModelClasses(): void
+    {
+        self::assertGreaterThan(20, iterator_count(self::modelClasses()));
     }
 
     /**
