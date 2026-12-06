@@ -18,4 +18,12 @@ final class InvalidPayloadException extends \InvalidArgumentException
     {
         return new self(\sprintf('Key "%s" must be %s, %s given.', $key, $expected, get_debug_type($value)));
     }
+
+    /**
+     * The offending value is deliberately not included: it is untrusted input.
+     */
+    public static function invalidFormat(string $key, string $expected): self
+    {
+        return new self(\sprintf('Key "%s" must be a date: %s.', $key, $expected));
+    }
 }

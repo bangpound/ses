@@ -66,16 +66,21 @@ final class Payload
     }
 
     /**
+     * Strict ISO 8601 timestamp as SES sends it: Y-m-dTH:i:s, optional
+     * fractional seconds (1-6 digits) and a required Z or +/-HH:MM (or
+     * +/-HHMM) offset, optionally preceded by one space as in some AWS docs.
+     *
      * @param array<array-key, mixed> $data
      */
     public static function dateTime(array $data, string $key): \DateTimeImmutable
     {
         $value = self::string($data, $key);
-        try {
-            return new \DateTimeImmutable($value);
-        } catch (\Exception) {
-            throw new InvalidPayloadException(\sprintf('Key "%s" must be a date, "%s" given.', $key, $value));
+        if (1 !== preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(?: ?(?:Z|[+-]\d{2}:?\d{2}))$/D', $value, $m)) {
+            throw InvalidPayloadException::invalidFormat($key, 'an ISO 8601 timestamp such as 2015-09-11T20:32:33.936Z');
         }
+
+        return self::strictParse(isset($m[1]) ? 'Y-m-d\TH:i:s.uP' : 'Y-m-d\TH:i:sP', str_replace(' ', '', $value))
+            ?? throw InvalidPayloadException::invalidFormat($key, 'an ISO 8601 timestamp such as 2015-09-11T20:32:33.936Z');
     }
 
     /**
@@ -84,6 +89,33 @@ final class Payload
     public static function optionalDateTime(array $data, string $key): ?\DateTimeImmutable
     {
         return null === ($data[$key] ?? null) ? null : self::dateTime($data, $key);
+    }
+
+    /**
+     * Strict RFC 2822 date as found in an email Date header, with optional
+     * weekday and optional trailing comment such as " (UTC)". A weekday that
+     * disagrees with the date is rejected.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    public static function rfc2822DateTime(array $data, string $key): \DateTimeImmutable
+    {
+        $value = self::string($data, $key);
+        $pattern = '/^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun), )?(\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} [+-]\d{4})(?: \([^()\r\n]*\))?$/D';
+        $date = 1 === preg_match($pattern, $value, $m) ? self::strictParse('j M Y H:i:s O', $m[2]) : null;
+        if (null === $date || ('' !== $m[1] && $date->format('D') !== $m[1])) {
+            throw InvalidPayloadException::invalidFormat($key, 'an RFC 2822 date such as Fri, 11 Sep 2015 20:32:32 +0000');
+        }
+
+        return $date;
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    public static function optionalRfc2822DateTime(array $data, string $key): ?\DateTimeImmutable
+    {
+        return null === ($data[$key] ?? null) ? null : self::rfc2822DateTime($data, $key);
     }
 
     /**
@@ -191,5 +223,16 @@ final class Payload
         }
 
         return $data[$key];
+    }
+
+    private static function strictParse(string $format, string $value): ?\DateTimeImmutable
+    {
+        $date = \DateTimeImmutable::createFromFormat($format, $value);
+        $errors = \DateTimeImmutable::getLastErrors();
+        if (false === $date || (false !== $errors && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+            return null;
+        }
+
+        return $date;
     }
 }

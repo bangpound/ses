@@ -87,6 +87,119 @@ final class PayloadTest extends TestCase
         Payload::dateTime(['timestamp' => 'not a date'], 'timestamp');
     }
 
+    #[DataProvider('rejectedTimestamps')]
+    public function testDateTimeRejectsNonIso8601(string $value): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::dateTime(['at' => $value], 'at');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function rejectedTimestamps(): iterable
+    {
+        yield 'now' => ['now'];
+        yield 'empty' => [''];
+        yield 'relative' => ['+1 year'];
+        yield 'tomorrow' => ['tomorrow'];
+        yield 'unix' => ['@0'];
+        yield 'no offset' => ['2015-09-11 20:32:33'];
+        yield 'two spaces before offset' => ['2018-10-08T14:05:45  +0000'];
+        yield 'space before Z fraction junk' => ['2018-10-08T14:05:45 +00'];
+        yield 'T but no offset' => ['2015-09-11T20:32:33'];
+        yield 'month 13' => ['2015-13-01T00:00:00Z'];
+        yield 'day 32' => ['2015-01-32T00:00:00Z'];
+        yield 'feb 30' => ['2015-02-30T00:00:00Z'];
+        yield 'too many fraction digits' => ['2015-09-11T20:32:33.1234567Z'];
+        yield 'trailing newline' => ["2015-09-11T20:32:33Z\n"];
+    }
+
+    #[DataProvider('acceptedTimestamps')]
+    public function testDateTimeAcceptsIso8601(string $value, string $instant): void
+    {
+        $parsed = Payload::dateTime(['at' => $value], 'at');
+
+        self::assertSame($instant, $parsed->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function acceptedTimestamps(): iterable
+    {
+        yield 'millis' => ['2016-10-19T23:20:52.240Z', '2016-10-19T23:20:52.240000'];
+        yield 'no fraction' => ['2016-10-19T23:20:52Z', '2016-10-19T23:20:52.000000'];
+        yield 'offset' => ['2016-10-19T23:20:52+02:00', '2016-10-19T21:20:52.000000'];
+        yield 'negative offset' => ['2016-10-19T23:20:52.5-07:00', '2016-10-20T06:20:52.500000'];
+        yield 'aws notification example' => ['2018-10-08T14:05:45 +0000', '2018-10-08T14:05:45.000000'];
+        yield 'aws complaint arrivalDate' => ['2009-12-03T04:24:21.000-05:00', '2009-12-03T09:24:21.000000'];
+        yield 'compact offset' => ['2016-10-19T23:20:52+0200', '2016-10-19T21:20:52.000000'];
+        yield 'micros' => ['2016-10-19T23:20:52.123456Z', '2016-10-19T23:20:52.123456'];
+    }
+
+    public function testDateTimeExceptionDoesNotEchoTheValue(): void
+    {
+        try {
+            Payload::dateTime(['at' => "x\n[CRITICAL] forged"], 'at');
+            self::fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            self::assertStringNotContainsString('forged', $e->getMessage());
+            self::assertStringNotContainsString("\n", $e->getMessage());
+            self::assertStringContainsString('Key "at"', $e->getMessage());
+        }
+    }
+
+    public function testOptionalDateTimeRejectsGarbage(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::optionalDateTime(['at' => 'now'], 'at');
+    }
+
+    public function testRfc2822DateTimeParsesHeaderDates(): void
+    {
+        $data = ['a' => 'Fri, 11 Sep 2015 20:32:32 +0000', 'b' => 'Wed, 7 Oct 2015 12:34:56 -0700', 'c' => '7 Oct 2015 12:34:56 -0700 (PDT)', 'd' => 'Fri, 11 Sep 2015 20:32:32 +0000 (UTC)'];
+
+        self::assertSame('2015-09-11T20:32:32+00:00', Payload::rfc2822DateTime($data, 'a')->format(DATE_ATOM));
+        self::assertSame('2015-10-07T12:34:56-07:00', Payload::rfc2822DateTime($data, 'b')->format(DATE_ATOM));
+        self::assertSame('2015-10-07T12:34:56-07:00', Payload::rfc2822DateTime($data, 'c')->format(DATE_ATOM));
+        self::assertSame('2015-09-11T20:32:32+00:00', Payload::rfc2822DateTime($data, 'd')->format(DATE_ATOM));
+        self::assertNull(Payload::optionalRfc2822DateTime($data, 'missing'));
+    }
+
+    #[DataProvider('rejectedRfc2822')]
+    public function testRfc2822DateTimeRejects(string $value): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::rfc2822DateTime(['at' => $value], 'at');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function rejectedRfc2822(): iterable
+    {
+        yield 'now' => ['now'];
+        yield 'empty' => [''];
+        yield 'wrong weekday' => ['Mon, 11 Sep 2015 20:32:32 +0000'];
+        yield 'overflow day' => ['Fri, 32 Sep 2015 20:32:32 +0000'];
+        yield 'feb 30' => ['30 Feb 2015 20:32:32 +0000'];
+        yield 'iso' => ['2015-09-11T20:32:32Z'];
+    }
+
+    public function testRfc2822ExceptionDoesNotEchoTheValue(): void
+    {
+        try {
+            Payload::rfc2822DateTime(['at' => "x\n[CRITICAL] forged"], 'at');
+            self::fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            self::assertStringNotContainsString('forged', $e->getMessage());
+        }
+    }
+
     public function testExceptionIsAnInvalidArgumentException(): void
     {
         self::assertInstanceOf(\InvalidArgumentException::class, InvalidPayloadException::missing('k'));
