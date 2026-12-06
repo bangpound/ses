@@ -11,3 +11,4 @@
 /.php-cs-fixer.cache
 /composer.lock
 /vendor
+.DS_Store
