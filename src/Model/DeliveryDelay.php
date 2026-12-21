@@ -35,7 +35,7 @@ readonly class DeliveryDelay
     {
         return new self(
             delayType: Payload::string($data, 'delayType'),
-            delayedRecipients: array_map(DelayedRecipient::fromArray(...), Payload::objectList($data, 'delayedRecipients')),
+            delayedRecipients: Payload::nestedList($data, 'delayedRecipients', DelayedRecipient::fromArray(...)),
             expirationTime: Payload::dateTime($data, 'expirationTime'),
             timestamp: Payload::dateTime($data, 'timestamp'),
             reportingMTA: Payload::optionalString($data, 'reportingMTA'),

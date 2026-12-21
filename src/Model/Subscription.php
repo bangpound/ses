@@ -32,8 +32,8 @@ readonly class Subscription
             contactList: Payload::string($data, 'contactList'),
             timestamp: Payload::dateTime($data, 'timestamp'),
             source: Payload::string($data, 'source'),
-            newTopicPreferences: TopicPreferences::fromArray(Payload::object($data, 'newTopicPreferences')),
-            oldTopicPreferences: TopicPreferences::fromArray(Payload::object($data, 'oldTopicPreferences')),
+            newTopicPreferences: Payload::nested($data, 'newTopicPreferences', TopicPreferences::fromArray(...)),
+            oldTopicPreferences: Payload::nested($data, 'oldTopicPreferences', TopicPreferences::fromArray(...)),
         );
     }
 }

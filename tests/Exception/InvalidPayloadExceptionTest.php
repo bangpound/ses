@@ -53,4 +53,32 @@ final class InvalidPayloadExceptionTest extends TestCase
     {
         self::assertSame('notificationType must be "Received".', InvalidPayloadException::notificationTypeMismatch('Received')->getMessage());
     }
+
+    public function testLeafErrorPathIsTheKey(): void
+    {
+        $e = InvalidPayloadException::missing('timestamp');
+
+        self::assertSame('timestamp', $e->path);
+        self::assertSame('Missing required key "timestamp".', $e->getMessage());
+        self::assertNull($e->getPrevious());
+    }
+
+    public function testWithPrefixQualifiesPathAndMessageAndKeepsPrevious(): void
+    {
+        $leaf = InvalidPayloadException::missing('emailAddress');
+        $inner = $leaf->withPrefix('bouncedRecipients[1]');
+        $outer = $inner->withPrefix('bounce');
+
+        self::assertSame('bounce.bouncedRecipients[1].emailAddress', $outer->path);
+        self::assertSame('bounce.bouncedRecipients[1]: Missing required key "emailAddress".', $outer->getMessage());
+        self::assertSame($inner, $outer->getPrevious());
+        self::assertSame($leaf, $inner->getPrevious());
+    }
+
+    public function testTypeErrorsCarryThePathOfTheOffendingKey(): void
+    {
+        self::assertSame('bounce', InvalidPayloadException::typeRequires('eventType', 'Bounce', 'bounce')->path);
+        self::assertSame('notificationType', InvalidPayloadException::receivedNotification()->path);
+        self::assertSame('notificationType', InvalidPayloadException::notificationTypeMismatch('Received')->path);
+    }
 }

@@ -71,7 +71,7 @@ readonly class Event
 
         $event = new self(
             eventType: $type,
-            mail: Mail::fromArray(Payload::object($data, 'mail')),
+            mail: Payload::nested($data, 'mail', Mail::fromArray(...)),
             bounce: self::optional($data, 'bounce', Bounce::fromArray(...)),
             complaint: self::optional($data, 'complaint', Complaint::fromArray(...)),
             delivery: self::optional($data, 'delivery', Delivery::fromArray(...)),
@@ -102,9 +102,7 @@ readonly class Event
      */
     private static function optional(array $data, string $key, \Closure $factory): mixed
     {
-        $object = Payload::optionalObject($data, $key);
-
-        return null === $object ? null : $factory($object);
+        return Payload::optionalNested($data, $key, $factory);
     }
 
     /**

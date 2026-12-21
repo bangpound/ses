@@ -42,7 +42,7 @@ readonly class Bounce
         return new self(
             bounceType: Payload::string($data, 'bounceType'),
             bounceSubType: Payload::string($data, 'bounceSubType'),
-            bouncedRecipients: array_map(BouncedRecipient::fromArray(...), Payload::objectList($data, 'bouncedRecipients')),
+            bouncedRecipients: Payload::nestedList($data, 'bouncedRecipients', BouncedRecipient::fromArray(...)),
             timestamp: Payload::dateTime($data, 'timestamp'),
             feedbackId: Payload::string($data, 'feedbackId'),
             reportingMTA: Payload::optionalString($data, 'reportingMTA'),

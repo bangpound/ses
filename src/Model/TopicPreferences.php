@@ -33,8 +33,8 @@ readonly class TopicPreferences
     {
         return new self(
             unsubscribeAll: Payload::bool($data, 'unsubscribeAll'),
-            topicSubscriptionStatus: array_map(TopicSubscriptionStatus::fromArray(...), Payload::objectList($data, 'topicSubscriptionStatus')),
-            topicDefaultSubscriptionStatus: null === ($default = Payload::optionalObjectList($data, 'topicDefaultSubscriptionStatus')) ? null : array_map(TopicSubscriptionStatus::fromArray(...), $default),
+            topicSubscriptionStatus: Payload::nestedList($data, 'topicSubscriptionStatus', TopicSubscriptionStatus::fromArray(...)),
+            topicDefaultSubscriptionStatus: Payload::optionalNestedList($data, 'topicDefaultSubscriptionStatus', TopicSubscriptionStatus::fromArray(...)),
         );
     }
 }
