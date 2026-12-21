@@ -39,8 +39,8 @@ readonly class ReceivedEmail
 
         return new self(
             notificationType: $type,
-            receipt: Receipt::fromArray(Payload::object($data, 'receipt')),
-            mail: Mail::fromArray(Payload::object($data, 'mail')),
+            receipt: Payload::nested($data, 'receipt', Receipt::fromArray(...)),
+            mail: Payload::nested($data, 'mail', Mail::fromArray(...)),
             content: Payload::optionalString($data, 'content'),
         );
     }

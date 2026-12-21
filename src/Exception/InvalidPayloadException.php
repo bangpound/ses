@@ -14,19 +14,53 @@ namespace Bangpound\Ses\Exception;
  * and notificationTypeMismatch() for a payload of another type given to ReceivedEmail. Every message names the key but never
  * echoes untrusted values.
  *
+ * $path is the full dotted path of the offending key from the payload root, with list indexes in
+ * brackets, e.g. "bounce.bouncedRecipients[1].emailAddress". When a nested model fails, the
+ * exception is rethrown once per enclosing object or list element via withPrefix(), each time
+ * keeping the previous exception as getPrevious(). The message then reads
+ * "<path of the enclosing object>: <message of the leaf error>", e.g.
+ * "bounce.bouncedRecipients[1]: Missing required key "emailAddress"."
+ *
  * This is a library exception, not an AWS payload object, so it has no counterpart in the SES
  * JSON documentation.
  */
 final class InvalidPayloadException extends \InvalidArgumentException
 {
+    /**
+     * @param string $path    dotted path of the offending key from the payload root; empty when unknown
+     * @param string $context dotted path of the enclosing object, prefixed to the message
+     */
+    public function __construct(
+        private readonly string $problem,
+        public readonly string $path = '',
+        private readonly string $context = '',
+        ?\Throwable $previous = null,
+    ) {
+        parent::__construct('' === $context ? $problem : $context.': '.$problem, 0, $previous);
+    }
+
+    /**
+     * A copy qualified by the key (or "key[index]") of the enclosing object, keeping this
+     * exception as the previous one.
+     */
+    public function withPrefix(string $segment): self
+    {
+        return new self(
+            $this->problem,
+            '' === $this->path ? $segment : $segment.'.'.$this->path,
+            '' === $this->context ? $segment : $segment.'.'.$this->context,
+            $this,
+        );
+    }
+
     public static function missing(string $key): self
     {
-        return new self(\sprintf('Missing required key "%s".', $key));
+        return new self(\sprintf('Missing required key "%s".', $key), $key);
     }
 
     public static function invalid(string $key, string $expected, mixed $value): self
     {
-        return new self(\sprintf('Key "%s" must be %s, %s given.', $key, $expected, get_debug_type($value)));
+        return new self(\sprintf('Key "%s" must be %s, %s given.', $key, $expected, get_debug_type($value)), $key);
     }
 
     /**
@@ -34,7 +68,7 @@ final class InvalidPayloadException extends \InvalidArgumentException
      */
     public static function invalidFormat(string $key, string $expected): self
     {
-        return new self(\sprintf('Key "%s" must be a date: %s.', $key, $expected));
+        return new self(\sprintf('Key "%s" must be a date: %s.', $key, $expected), $key);
     }
 
     /**
@@ -42,21 +76,21 @@ final class InvalidPayloadException extends \InvalidArgumentException
      */
     public static function unknownValue(string $key, string $expected): self
     {
-        return new self(\sprintf('Key "%s" must be one of %s.', $key, $expected));
+        return new self(\sprintf('Key "%s" must be one of %s.', $key, $expected), $key);
     }
 
     public static function typeRequires(string $typeKey, string $type, string $key): self
     {
-        return new self(\sprintf('%s "%s" requires key "%s".', $typeKey, $type, $key));
+        return new self(\sprintf('%s "%s" requires key "%s".', $typeKey, $type, $key), $key);
     }
 
     public static function receivedNotification(): self
     {
-        return new self('notificationType "Received" is an email receiving notification; use ReceivedEmail::fromArray().');
+        return new self('notificationType "Received" is an email receiving notification; use ReceivedEmail::fromArray().', 'notificationType');
     }
 
     public static function notificationTypeMismatch(string $expected): self
     {
-        return new self(\sprintf('notificationType must be "%s".', $expected));
+        return new self(\sprintf('notificationType must be "%s".', $expected), 'notificationType');
     }
 }

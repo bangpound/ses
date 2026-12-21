@@ -287,4 +287,51 @@ final class PayloadTest extends TestCase
 
         Payload::{$reader}(['k' => $value], 'k');
     }
+
+    public function testNestedPrefixesTheKeyOntoFailures(): void
+    {
+        $factory = static fn (array $o): string => Payload::string($o, 'name');
+
+        try {
+            Payload::nested(['obj' => ['x' => 1]], 'obj', $factory);
+            self::fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            self::assertSame('obj.name', $e->path);
+            self::assertSame('obj: Missing required key "name".', $e->getMessage());
+        }
+    }
+
+    public function testNestedListPrefixesKeyAndIndex(): void
+    {
+        $factory = static fn (array $o): string => Payload::string($o, 'name');
+
+        try {
+            Payload::nestedList(['objs' => [['name' => 'a'], []]], 'objs', $factory);
+            self::fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            self::assertSame('objs[1].name', $e->path);
+        }
+    }
+
+    public function testOptionalNestedHelpers(): void
+    {
+        $factory = static fn (array $o): string => Payload::string($o, 'name');
+
+        self::assertNull(Payload::optionalNested([], 'obj', $factory));
+        self::assertNull(Payload::optionalNestedList(['objs' => null], 'objs', $factory));
+        self::assertSame('a', Payload::optionalNested(['obj' => ['name' => 'a']], 'obj', $factory));
+        self::assertSame(['a', 'b'], Payload::nestedList(['objs' => [['name' => 'a'], ['name' => 'b']]], 'objs', $factory));
+        self::assertSame(['a'], Payload::optionalNestedList(['objs' => [['name' => 'a']]], 'objs', $factory));
+    }
+
+    public function testNestedWrongTypeIsNotDoublyPrefixed(): void
+    {
+        try {
+            Payload::nested(['obj' => 'x'], 'obj', static fn (array $o): array => $o);
+            self::fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            self::assertSame('obj', $e->path);
+            self::assertNull($e->getPrevious());
+        }
+    }
 }

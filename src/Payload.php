@@ -223,6 +223,71 @@ final class Payload
     }
 
     /**
+     * Reads an object and builds a model from it. A failure inside the factory is rethrown
+     * with the key prepended to its path.
+     *
+     * @template T
+     *
+     * @param array<array-key, mixed>           $data
+     * @param \Closure(array<string, mixed>): T $factory
+     *
+     * @return T
+     */
+    public static function nested(array $data, string $key, \Closure $factory): mixed
+    {
+        $object = self::object($data, $key);
+
+        return self::prefixed($key, static fn () => $factory($object));
+    }
+
+    /**
+     * @template T
+     *
+     * @param array<array-key, mixed>           $data
+     * @param \Closure(array<string, mixed>): T $factory
+     *
+     * @return T|null
+     */
+    public static function optionalNested(array $data, string $key, \Closure $factory): mixed
+    {
+        return null === ($data[$key] ?? null) ? null : self::nested($data, $key, $factory);
+    }
+
+    /**
+     * Reads a list of objects and builds a model from each. A failure inside the factory is
+     * rethrown with "key[index]" prepended to its path.
+     *
+     * @template T
+     *
+     * @param array<array-key, mixed>           $data
+     * @param \Closure(array<string, mixed>): T $factory
+     *
+     * @return list<T>
+     */
+    public static function nestedList(array $data, string $key, \Closure $factory): array
+    {
+        $models = [];
+        foreach (self::objectList($data, $key) as $index => $object) {
+            $models[] = self::prefixed(\sprintf('%s[%d]', $key, $index), static fn () => $factory($object));
+        }
+
+        return $models;
+    }
+
+    /**
+     * @template T
+     *
+     * @param array<array-key, mixed>           $data
+     * @param \Closure(array<string, mixed>): T $factory
+     *
+     * @return list<T>|null
+     */
+    public static function optionalNestedList(array $data, string $key, \Closure $factory): ?array
+    {
+        return null === ($data[$key] ?? null) ? null : self::nestedList($data, $key, $factory);
+    }
+
+    /**
      * A JSON object whose values are string lists, such as SES message tags.
      *
      * Unlike object(), a list-shaped array is accepted: json_decode(assoc) turns {"0":["a"]}
@@ -269,6 +334,22 @@ final class Payload
         }
 
         return $data[$key];
+    }
+
+    /**
+     * @template T
+     *
+     * @param \Closure(): T $build
+     *
+     * @return T
+     */
+    private static function prefixed(string $segment, \Closure $build): mixed
+    {
+        try {
+            return $build();
+        } catch (InvalidPayloadException $e) {
+            throw $e->withPrefix($segment);
+        }
     }
 
     private static function strictParse(string $format, string $value): ?\DateTimeImmutable

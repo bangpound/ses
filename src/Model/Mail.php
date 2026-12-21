@@ -52,15 +52,13 @@ readonly class Mail
      */
     public static function fromArray(array $data): self
     {
-        $commonHeaders = Payload::optionalObject($data, 'commonHeaders');
-
         return new self(
             destination: Payload::stringList($data, 'destination'),
             messageId: Payload::string($data, 'messageId'),
             source: Payload::string($data, 'source'),
             timestamp: Payload::dateTime($data, 'timestamp'),
-            headers: array_map(Header::fromArray(...), null === ($data['headers'] ?? null) ? [] : Payload::objectList($data, 'headers')),
-            commonHeaders: null === $commonHeaders ? null : CommonHeaders::fromArray($commonHeaders),
+            headers: Payload::optionalNestedList($data, 'headers', Header::fromArray(...)) ?? [],
+            commonHeaders: Payload::optionalNested($data, 'commonHeaders', CommonHeaders::fromArray(...)),
             headersTruncated: Payload::optionalBool($data, 'headersTruncated'),
             sourceArn: Payload::optionalString($data, 'sourceArn'),
             sendingAccountId: Payload::optionalString($data, 'sendingAccountId'),

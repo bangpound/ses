@@ -38,7 +38,7 @@ readonly class Complaint
     public static function fromArray(array $data): self
     {
         return new self(
-            complainedRecipients: array_map(ComplainedRecipient::fromArray(...), Payload::objectList($data, 'complainedRecipients')),
+            complainedRecipients: Payload::nestedList($data, 'complainedRecipients', ComplainedRecipient::fromArray(...)),
             timestamp: Payload::dateTime($data, 'timestamp'),
             feedbackId: Payload::string($data, 'feedbackId'),
             complaintSubType: Payload::optionalString($data, 'complaintSubType'),

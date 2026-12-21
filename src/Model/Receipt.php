@@ -37,16 +37,16 @@ readonly class Receipt
     public static function fromArray(array $data): self
     {
         return new self(
-            action: Action::fromArray(Payload::object($data, 'action')),
-            dkimVerdict: DkimVerdict::fromArray(Payload::object($data, 'dkimVerdict')),
+            action: Payload::nested($data, 'action', Action::fromArray(...)),
+            dkimVerdict: Payload::nested($data, 'dkimVerdict', DkimVerdict::fromArray(...)),
             dmarcPolicy: Payload::optionalString($data, 'dmarcPolicy'),
-            dmarcVerdict: DmarcVerdict::fromArray(Payload::object($data, 'dmarcVerdict')),
+            dmarcVerdict: Payload::nested($data, 'dmarcVerdict', DmarcVerdict::fromArray(...)),
             processingTimeMillis: Payload::int($data, 'processingTimeMillis'),
             recipients: Payload::stringList($data, 'recipients'),
-            spamVerdict: SpamVerdict::fromArray(Payload::object($data, 'spamVerdict')),
-            spfVerdict: SpfVerdict::fromArray(Payload::object($data, 'spfVerdict')),
+            spamVerdict: Payload::nested($data, 'spamVerdict', SpamVerdict::fromArray(...)),
+            spfVerdict: Payload::nested($data, 'spfVerdict', SpfVerdict::fromArray(...)),
             timestamp: Payload::dateTime($data, 'timestamp'),
-            virusVerdict: VirusVerdict::fromArray(Payload::object($data, 'virusVerdict')),
+            virusVerdict: Payload::nested($data, 'virusVerdict', VirusVerdict::fromArray(...)),
         );
     }
 }
