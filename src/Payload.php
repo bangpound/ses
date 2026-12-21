@@ -225,8 +225,10 @@ final class Payload
     /**
      * A JSON object whose values are string lists, such as SES message tags.
      *
-     * Keys are cast to string, but PHP turns numeric-string array keys back into ints, so a
-     * key such as "1" comes back as int 1 at runtime.
+     * Unlike object(), a list-shaped array is accepted: json_decode(assoc) turns {"0":["a"]}
+     * into [0 => ['a']], which is indistinguishable from a JSON array. Keys are cast to string,
+     * but PHP turns numeric-string array keys back into ints, so a tag named "1" comes back
+     * as int 1 at runtime.
      *
      * @param array<array-key, mixed> $data
      *
@@ -235,7 +237,12 @@ final class Payload
     public static function stringListMap(array $data, string $key): array
     {
         $map = [];
-        foreach (self::object($data, $key) as $name => $values) {
+        $value = self::required($data, $key);
+        if (!\is_array($value)) {
+            throw InvalidPayloadException::invalid($key, 'object', $value);
+        }
+
+        foreach ($value as $name => $values) {
             $map[(string) $name] = self::stringList([$key => $values], $key);
         }
 
