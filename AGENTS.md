@@ -54,7 +54,7 @@ Models are `readonly class` with promoted constructor properties (subclasses of 
 
 ### Building models from JSON
 
-Every model has `public static function fromArray(array $data): self` (`Verdict::fromArray` returns `static`) that reads its own keys and calls the nested models' `fromArray`. Top-level entry points are `Event::fromArray()` (accepts `eventType` for event publishing or `notificationType` for identity feedback notifications) and `ReceivedEmail::fromArray()`.
+Every model has `public static function fromArray(array $data): self` (`Verdict::fromArray` returns `static`) that reads its own keys and calls the nested models' `fromArray`. Top-level entry points are `Event::fromArray()` (accepts `eventType` for event publishing or `notificationType` for identity feedback notifications) and `ReceivedEmail::fromArray()`. `Event::fromArray()` requires the per-type object for every known type (unknown types pass) and rejects `notificationType` "Received"; `ReceivedEmail::fromArray()` requires `notificationType` "Received".
 
 - Typed key access goes through `src/Payload.php` (`@internal`): `Payload::string/int/bool/dateTime/stringList/object/objectList/stringListMap` throw `Exception\InvalidPayloadException` for a missing key or wrong type; `optional*` variants return `null` for a missing or null key. Use these rather than reading `$data[...]` directly so PHPStan level 8 stays clean.
 - A field is required in `fromArray` exactly when the constructor parameter is non-nullable. If a real payload omits a "required" field, make the model nullable first (with a test), don't default it in `fromArray`. Exceptions: absent list fields (`to`, `from`, `headers`) become `[]`, and `CommonHeaders.date` is null when the Date header is not a parseable RFC 2822 date.

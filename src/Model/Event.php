@@ -15,11 +15,31 @@ use Bangpound\Ses\Payload;
  * named eventType when event publishing is set up and notificationType for identity feedback
  * notifications.
  *
+ * fromArray() throws if a known type lacks its object, and rejects a "Received" notificationType
+ * (an email receiving payload, see ReceivedEmail). Unknown types are accepted.
+ *
  * @see https://docs.aws.amazon.com/ses/latest/dg/event-publishing-retrieving-sns-contents.html
  * @see https://docs.aws.amazon.com/ses/latest/dg/notification-contents.html
  */
 readonly class Event
 {
+    /**
+     * The per-type object each known type must carry. Unknown types are accepted as is, so new SES
+     * event types do not break parsing.
+     */
+    private const TYPE_OBJECTS = [
+        'Bounce' => 'bounce',
+        'Complaint' => 'complaint',
+        'Delivery' => 'delivery',
+        'Send' => 'send',
+        'Reject' => 'reject',
+        'Open' => 'open',
+        'Click' => 'click',
+        'Rendering Failure' => 'failure',
+        'DeliveryDelay' => 'deliveryDelay',
+        'Subscription' => 'subscription',
+    ];
+
     public function __construct(
         public string $eventType,
         public Mail $mail,
@@ -44,8 +64,13 @@ readonly class Event
      */
     public static function fromArray(array $data): self
     {
-        return new self(
-            eventType: self::type($data),
+        [$typeKey, $type] = self::type($data);
+        if ('Received' === $type && 'notificationType' === $typeKey) {
+            throw InvalidPayloadException::receivedNotification();
+        }
+
+        $event = new self(
+            eventType: $type,
             mail: Mail::fromArray(Payload::object($data, 'mail')),
             bounce: self::optional($data, 'bounce', Bounce::fromArray(...)),
             complaint: self::optional($data, 'complaint', Complaint::fromArray(...)),
@@ -58,6 +83,13 @@ readonly class Event
             deliveryDelay: self::optional($data, 'deliveryDelay', DeliveryDelay::fromArray(...)),
             subscription: self::optional($data, 'subscription', Subscription::fromArray(...)),
         );
+
+        $required = self::TYPE_OBJECTS[$type] ?? null;
+        if (null !== $required && null === $event->{$required}) {
+            throw InvalidPayloadException::typeRequires($typeKey, $type, $required);
+        }
+
+        return $event;
     }
 
     /**
@@ -77,12 +109,14 @@ readonly class Event
 
     /**
      * @param array<array-key, mixed> $data
+     *
+     * @return array{string, string} the name of the type field and its value
      */
-    private static function type(array $data): string
+    private static function type(array $data): array
     {
         foreach (['eventType', 'notificationType'] as $key) {
             if (\array_key_exists($key, $data)) {
-                return Payload::string($data, $key);
+                return [$key, Payload::string($data, $key)];
             }
         }
 
