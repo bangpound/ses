@@ -38,6 +38,23 @@ final class PayloadTest extends TestCase
         self::assertSame(['ses:configuration-set' => ['ConfigSet']], Payload::stringListMap($data, 'map'));
     }
 
+    public function testStringListMapAcceptsNumericTagNames(): void
+    {
+        $data = json_decode('{"tags":{"0":["a"],"1":["b"]},"sparse":{"42":["c"],"x":["d"]}}', true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertSame([0 => ['a'], 1 => ['b']], Payload::stringListMap($data, 'tags'));
+        self::assertSame([42 => ['c'], 'x' => ['d']], Payload::stringListMap($data, 'sparse'));
+        self::assertSame([], Payload::stringListMap(['tags' => []], 'tags'));
+    }
+
+    public function testStringListMapRejectsNonArray(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('Key "k" must be object');
+
+        Payload::stringListMap(['k' => 'x'], 'k');
+    }
+
     public function testOptionalReadersReturnNullForMissingOrNullKeys(): void
     {
         $data = ['present' => null];

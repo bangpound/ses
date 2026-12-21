@@ -98,6 +98,14 @@ final class MailTest extends TestCase
         self::assertSame(['ConfigSet'], $mail->tags['ses:configuration-set'] ?? null);
     }
 
+    public function testFromArrayAcceptsNumericTagNames(): void
+    {
+        $data = Fixtures::json('events/send');
+        $data['mail']['tags'] = json_decode('{"0":["a"],"1":["b"]}', true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertSame([0 => ['a'], 1 => ['b']], Mail::fromArray($data['mail'])->tags);
+    }
+
     public function testFromArrayWithoutHeaders(): void
     {
         $data = Fixtures::json('events/delivery-delay');
