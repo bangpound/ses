@@ -78,9 +78,17 @@ final class EventFromArrayTest extends TestCase
     #[DataProvider('awsExamples')]
     public function testFromArrayBuildsOnlyTheObjectForItsEventType(string $fixture, string $eventType, string $property, string $class): void
     {
+        $this->assertBuildsOnlyTheObjectForItsType($fixture, $eventType, $property, $class);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function assertBuildsOnlyTheObjectForItsType(string $fixture, string $type, string $property, string $class): void
+    {
         $event = Event::fromArray(Fixtures::json($fixture));
 
-        self::assertSame($eventType, $event->eventType);
+        self::assertSame($type, $event->eventType);
         self::assertInstanceOf(Mail::class, $event->mail);
         foreach (self::TYPE_PROPERTIES as $name) {
             if ($name === $property) {
@@ -130,7 +138,7 @@ final class EventFromArrayTest extends TestCase
     #[DataProvider('awsNotificationExamples')]
     public function testFromArrayAcceptsNotificationTypeInPlaceOfEventType(string $fixture, string $type, string $property, string $class): void
     {
-        $this->testFromArrayBuildsOnlyTheObjectForItsEventType($fixture, $type, $property, $class);
+        $this->assertBuildsOnlyTheObjectForItsType($fixture, $type, $property, $class);
     }
 
     public function testEventTypeWinsWhenBothKeysArePresent(): void

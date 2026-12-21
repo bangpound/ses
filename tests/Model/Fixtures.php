@@ -69,7 +69,7 @@ final class Fixtures
             action: self::action(),
             dkimVerdict: new DkimVerdict(Verdicts::PASS),
             dmarcPolicy: 'reject',
-            dmarcVerdict: new DmarcVerdict(Verdicts::GRAY),
+            dmarcVerdict: new DmarcVerdict(Verdicts::FAIL),
             processingTimeMillis: 574,
             recipients: ['recipient@example.com'],
             spamVerdict: new SpamVerdict(Verdicts::PASS),
