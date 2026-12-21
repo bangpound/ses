@@ -266,6 +266,16 @@ final class PayloadTest extends TestCase
         yield 'objectList given scalars' => ['objectList', ['a'], 'Key "k" must be list<object>'];
         yield 'optionalObjectList given scalars' => ['optionalObjectList', ['a'], 'Key "k" must be list<object>'];
         yield 'bool given int' => ['bool', 1, 'Key "k" must be bool, int given'];
+        yield 'bool given TRUE string' => ['bool', 'TRUE', 'Key "k" must be bool, string given'];
+        yield 'bool given 0' => ['bool', 0, 'Key "k" must be bool, int given'];
+        yield 'optionalString given int' => ['optionalString', 42, 'Key "k" must be string, int given'];
+        yield 'optionalBool given int' => ['optionalBool', 1, 'Key "k" must be bool, int given'];
+        yield 'optionalBool given TRUE string' => ['optionalBool', 'TRUE', 'Key "k" must be bool, string given'];
+        yield 'optionalDateTime given int' => ['optionalDateTime', 42, 'Key "k" must be string, int given'];
+        yield 'optionalRfc2822DateTime given int' => ['optionalRfc2822DateTime', 42, 'Key "k" must be string, int given'];
+        yield 'optionalStringList given string' => ['optionalStringList', 'a', 'Key "k" must be list<string>'];
+        yield 'optionalObject given list' => ['optionalObject', ['a'], 'Key "k" must be object'];
+        yield 'optionalStringListMap given string' => ['optionalStringListMap', 'x', 'Key "k" must be object'];
         yield 'stringListMap given non-list value' => ['stringListMap', ['tag' => 'v'], 'Key "k" must be list<string>'];
     }
 
