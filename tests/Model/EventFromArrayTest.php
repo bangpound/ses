@@ -151,4 +151,65 @@ final class EventFromArrayTest extends TestCase
 
         Event::fromArray($data);
     }
+
+    /**
+     * @param class-string $class
+     */
+    #[DataProvider('awsExamples')]
+    public function testFromArrayRejectsKnownEventTypeWithoutItsObject(string $fixture, string $eventType, string $property, string $class): void
+    {
+        $data = Fixtures::json($fixture);
+        unset($data[$property]);
+
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage(\sprintf('eventType "%s" requires key "%s"', $eventType, $property));
+
+        Event::fromArray($data);
+    }
+
+    #[DataProvider('awsExamples')]
+    public function testFromArrayRejectsKnownEventTypeWithNullObject(string $fixture, string $eventType, string $property, string $class): void
+    {
+        $data = Fixtures::json($fixture);
+        $data[$property] = null;
+
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage(\sprintf('eventType "%s" requires key "%s"', $eventType, $property));
+
+        Event::fromArray($data);
+    }
+
+    #[DataProvider('awsNotificationExamples')]
+    public function testFromArrayRejectsKnownNotificationTypeWithoutItsObject(string $fixture, string $type, string $property, string $class): void
+    {
+        $data = Fixtures::json($fixture);
+        unset($data[$property]);
+
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage(\sprintf('notificationType "%s" requires key "%s"', $type, $property));
+
+        Event::fromArray($data);
+    }
+
+    public function testFromArrayAcceptsUnknownEventTypeWithoutAnyTypeObject(): void
+    {
+        $data = Fixtures::json('events/bounce');
+        unset($data['bounce']);
+        $data['eventType'] = 'SomethingNew';
+
+        $event = Event::fromArray($data);
+
+        self::assertSame('SomethingNew', $event->eventType);
+        foreach (self::TYPE_PROPERTIES as $name) {
+            self::assertNull($event->{$name}, $name);
+        }
+    }
+
+    public function testFromArrayRejectsReceivedNotification(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('notificationType "Received" is an email receiving notification');
+
+        Event::fromArray(Fixtures::json('receiving/received'));
+    }
 }

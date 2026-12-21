@@ -9,7 +9,9 @@ namespace Bangpound\Ses\Exception;
  *
  * Instances are created through the named constructors: missing() for an absent required key,
  * invalid() for a value of the wrong type, invalidFormat() for a malformed date string and
- * unknownValue() for a string outside an enumerated set. Every message names the key but never
+ * unknownValue() for a string outside an enumerated set, typeRequires() for a type field whose
+ * matching object is absent, receivedNotification() for an email receiving payload given to Event
+ * and notificationTypeMismatch() for a payload of another type given to ReceivedEmail. Every message names the key but never
  * echoes untrusted values.
  *
  * This is a library exception, not an AWS payload object, so it has no counterpart in the SES
@@ -41,5 +43,20 @@ final class InvalidPayloadException extends \InvalidArgumentException
     public static function unknownValue(string $key, string $expected): self
     {
         return new self(\sprintf('Key "%s" must be one of %s.', $key, $expected));
+    }
+
+    public static function typeRequires(string $typeKey, string $type, string $key): self
+    {
+        return new self(\sprintf('%s "%s" requires key "%s".', $typeKey, $type, $key));
+    }
+
+    public static function receivedNotification(): self
+    {
+        return new self('notificationType "Received" is an email receiving notification; use ReceivedEmail::fromArray().');
+    }
+
+    public static function notificationTypeMismatch(string $expected): self
+    {
+        return new self(\sprintf('notificationType must be "%s".', $expected));
     }
 }

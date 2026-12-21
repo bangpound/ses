@@ -78,4 +78,15 @@ final class ReceivedEmailTest extends TestCase
 
         ReceivedEmail::fromArray($data);
     }
+
+    public function testFromArrayRejectsOtherNotificationType(): void
+    {
+        $data = Fixtures::json('receiving/received');
+        $data['notificationType'] = 'Bounce';
+
+        $this->expectException(InvalidPayloadException::class);
+        $this->expectExceptionMessage('notificationType must be "Received"');
+
+        ReceivedEmail::fromArray($data);
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bangpound\Ses\Model;
 
+use Bangpound\Ses\Exception\InvalidPayloadException;
 use Bangpound\Ses\Payload;
 
 /**
@@ -31,8 +32,13 @@ readonly class ReceivedEmail
      */
     public static function fromArray(array $data): self
     {
+        $type = Payload::string($data, 'notificationType');
+        if ('Received' !== $type) {
+            throw InvalidPayloadException::notificationTypeMismatch('Received');
+        }
+
         return new self(
-            notificationType: Payload::string($data, 'notificationType'),
+            notificationType: $type,
             receipt: Receipt::fromArray(Payload::object($data, 'receipt')),
             mail: Mail::fromArray(Payload::object($data, 'mail')),
             content: Payload::optionalString($data, 'content'),
