@@ -9,6 +9,7 @@ use Bangpound\Ses\Model\CommonHeaders;
 use Bangpound\Ses\Model\Header;
 use Bangpound\Ses\Model\Mail;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -104,6 +105,30 @@ final class MailTest extends TestCase
         $data['mail']['tags'] = json_decode('{"0":["a"],"1":["b"]}', true, flags: \JSON_THROW_ON_ERROR);
 
         self::assertSame([0 => ['a'], 1 => ['b']], Mail::fromArray($data['mail'])->tags);
+    }
+
+    #[DataProvider('invalidTags')]
+    public function testInvalidTagErrorPathNamesTheTag(string $tags, string $path, string $message): void
+    {
+        $data = Fixtures::json('events/bounce');
+        $data['mail']['tags'] = json_decode($tags, true, flags: \JSON_THROW_ON_ERROR);
+
+        try {
+            Mail::fromArray($data['mail']);
+            self::fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            self::assertSame($path, $e->path);
+            self::assertSame($message, $e->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function invalidTags(): iterable
+    {
+        yield 'non-string in list' => ['{"ok":["a"],"campaign":[1]}', 'tags.campaign', 'tags: Key "campaign" must be list<string>, array given.'];
+        yield 'numeric tag name' => ['{"42":"x"}', 'tags.42', 'tags: Key "42" must be list<string>, string given.'];
     }
 
     public function testFromArrayWithoutHeaders(): void

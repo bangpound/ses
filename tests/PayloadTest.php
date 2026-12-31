@@ -276,7 +276,7 @@ final class PayloadTest extends TestCase
         yield 'optionalStringList given string' => ['optionalStringList', 'a', 'Key "k" must be list<string>'];
         yield 'optionalObject given list' => ['optionalObject', ['a'], 'Key "k" must be object'];
         yield 'optionalStringListMap given string' => ['optionalStringListMap', 'x', 'Key "k" must be object'];
-        yield 'stringListMap given non-list value' => ['stringListMap', ['tag' => 'v'], 'Key "k" must be list<string>'];
+        yield 'stringListMap given non-list value' => ['stringListMap', ['tag' => 'v'], 'k: Key "tag" must be list<string>, string given.'];
     }
 
     #[DataProvider('invalidValues')]
