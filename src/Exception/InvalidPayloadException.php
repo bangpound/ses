@@ -12,8 +12,8 @@ namespace Bangpound\Ses\Exception;
  * unknownValue() for a string outside an enumerated set, typeRequires() for a type field whose
  * matching object is absent, receivedNotification() for an email receiving payload given to Event
  * and notificationTypeMismatch() for a payload of another type given to ReceivedEmail. Every message names the key but never
- * echoes untrusted values. Keys inside a free-form map, such as message tag names, do come from
- * the payload and appear verbatim in the message and $path.
+ * echoes untrusted values. Keys inside a free-form map, such as message tag names, come from the
+ * payload: they are named only when short and plain, and otherwise shown as "<invalid name>".
  *
  * $path is the full dotted path of the offending key from the payload root, with list indexes in
  * brackets, e.g. "bounce.bouncedRecipients[1].emailAddress". When a nested model fails, the

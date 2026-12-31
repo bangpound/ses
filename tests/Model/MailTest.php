@@ -129,6 +129,13 @@ final class MailTest extends TestCase
     {
         yield 'non-string in list' => ['{"ok":["a"],"campaign":[1]}', 'tags.campaign', 'tags: Key "campaign" must be list<string>, array given.'];
         yield 'numeric tag name' => ['{"42":"x"}', 'tags.42', 'tags: Key "42" must be list<string>, string given.'];
+        yield 'SES tag name' => ['{"ses:from-domain":"x"}', 'tags.ses:from-domain', 'tags: Key "ses:from-domain" must be list<string>, string given.'];
+        yield 'longest name' => ['{"'.str_repeat('a', 256).'":"x"}', 'tags.'.str_repeat('a', 256), 'tags: Key "'.str_repeat('a', 256).'" must be list<string>, string given.'];
+        $invalid = 'tags: Key "<invalid name>" must be list<string>, string given.';
+        yield 'newline in name' => ['{"x\\n[CRITICAL] forged":"x"}', 'tags.<invalid name>', $invalid];
+        yield 'trailing newline in name' => ['{"x\\n":"x"}', 'tags.<invalid name>', $invalid];
+        yield 'overlong name' => ['{"'.str_repeat('a', 257).'":"x"}', 'tags.<invalid name>', $invalid];
+        yield 'empty name' => ['{"":"x"}', 'tags.<invalid name>', $invalid];
     }
 
     public function testFromArrayWithoutHeaders(): void
