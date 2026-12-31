@@ -295,6 +295,10 @@ final class Payload
      * but PHP turns numeric-string array keys back into ints, so a tag named "1" comes back
      * as int 1 at runtime.
      *
+     * A value that is not a string list is reported under its own name, e.g. "tags.campaign".
+     * Names are untrusted, so one that is overlong or has characters SES does not use in tag names
+     * is reported as "<invalid name>"; the returned map always keeps the original name.
+     *
      * @param array<array-key, mixed> $data
      *
      * @return array<array-key, list<string>>
@@ -308,7 +312,9 @@ final class Payload
         }
 
         foreach ($value as $name => $values) {
-            $map[(string) $name] = self::stringList([$key => $values], $key);
+            $name = (string) $name;
+            $label = 1 === preg_match('/^[A-Za-z0-9_:.-]{1,256}$/D', $name) ? $name : '<invalid name>';
+            $map[$name] = self::prefixed($key, static fn () => self::stringList([$label => $values], $label));
         }
 
         return $map;
